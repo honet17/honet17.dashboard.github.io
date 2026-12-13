@@ -103,7 +103,7 @@ nav button{flex:none;font:inherit;font-size:13px;font-weight:700;border:0;backgr
  </div></div>
 </header>
 <div class="sheet" id="sheet" hidden><div role="dialog" aria-label="Ort wählen"><h3>Ort wählen</h3><div id="locs"></div></div></div>
-<nav><div class="scroll"><a href="#radar">Radar</a><a href="#jetzt">Jetzt</a><a href="#stunden">Stunden</a><a href="#tage">16 Tage</a><a href="#modelle">Modelle</a><a href="#luft">Luft &amp; Pollen</a><a href="#rueckblick">Rückblick</a><span class="st" id="st2"></span><button id="rf" type="button">Aktualisieren</button></div></nav>
+<nav><div class="scroll"><a href="#radar">Radar</a><a href="#jetzt">Jetzt</a><a href="#stunden">Stunden</a><a href="#tage">16 Tage</a><a href="#schnee">Schnee</a><a href="#modelle">Modelle</a><a href="#luft">Luft &amp; Pollen</a><a href="#rueckblick">Rückblick</a><span class="st" id="st2"></span><button id="rf" type="button">Aktualisieren</button></div></nav>
 <div class="wrap" id="errs"></div>
 
 <style>
@@ -166,6 +166,24 @@ nav button{flex:none;font:inherit;font-size:13px;font-weight:700;border:0;backgr
  <h2>16-Tage-Vorhersage</h2>
  <p class="lead">Balken zeigen die Spanne von Tiefst- bis Höchstwert. Die Kennzahl rechts vergleicht das Tagesmaximum mit dem Mittel 1991–2020 für dieses Datum. Antippen öffnet alle Details des Tages.</p>
  <div class="days" id="days"></div>
+</div></section>
+
+<style>
+.snow-now{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}
+.snow-now b{font-size:clamp(40px,7vw,56px);font-weight:800;line-height:1;color:#3d7fe0}
+.sl{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px 12px;font-size:14px;margin-top:10px}
+.sl span:nth-child(3n+2),.sl span:nth-child(3n){text-align:right;white-space:nowrap}
+.sl .h{color:var(--mut);font-size:12px;font-weight:700}
+</style>
+<section id="schnee"><div class="wrap">
+ <h2>Schnee</h2>
+ <p class="lead" id="sn-lead">Gemessene Schneehöhen der nächsten Wetterstationen und erwarteter Neuschnee für <span class="lnm">Prambachkirchen</span>.</p>
+ <div class="two">
+  <div class="card" id="sn-st"><h3>Gemessene Schneehöhe</h3><p class="mut sm">Messdaten werden geladen …</p></div>
+  <div class="card"><h3>Neuschnee &amp; Schneehöhe, 16 Tage</h3><p class="sm mut" id="sn-sum"></p><div class="lg"><span><i style="background:#7fb6ff"></i>Neuschnee pro Tag (cm)</span><span><i style="background:#3d7fe0"></i>Erwartete Schneehöhe (cm)</span></div><div class="chart" id="c-sn"></div></div>
+  <div class="card" id="sn-cl" hidden><h3>Die nächsten 2,5 Tage im 1-km-Modell</h3><p class="sm mut" id="sn-clt"></p><div class="lg"><span><i style="background:#3d7fe0"></i>GeoSphere C-LAEF (1 km)</span><span><i style="background:#aab6c8"></i>Modellmix</span><span><i style="background:var(--hot)"></i>Temperatur</span></div><div class="chart" id="c-cl"></div></div>
+  <div class="card" id="sn-en" hidden><h3>Ensemble: Wahrscheinlichkeit für Neuschnee</h3><div class="lg"><span><i style="background:#7fb6ff"></i>Anteil der Läufe mit ≥ 1 cm</span><span><i style="background:#0b4f9c"></i>Median-Menge cm</span></div><div class="chart" id="c-sne"></div></div>
+ </div>
 </div></section>
 
 <section id="modelle"><div class="wrap">
@@ -249,7 +267,7 @@ footer a{color:inherit}
 
 <script>
 {
-const LOCS=[{id:'pk',name:'Prambachkirchen',land:'Österreich',lat:48.3196,lon:13.9036,el:367,tz:'Europe/Vienna',warn:1},{id:'pa',name:'Passau',land:'Deutschland',lat:48.5667,lon:13.4319,el:300,tz:'Europe/Berlin'},{id:'cp',name:'Červar-Porat',land:'Kroatien',lat:45.2717,lon:13.6025,el:10,tz:'Europe/Zagreb'},{id:'ij',name:'IJmuiden',land:'Niederlande',lat:52.4583,lon:4.6111,el:5,tz:'Europe/Amsterdam'}];
+const LOCS=[{id:'pk',name:'Prambachkirchen',land:'Österreich',lat:48.3196,lon:13.9036,el:367,tz:'Europe/Vienna',warn:1,snowSt:1,claef:1},{id:'pa',name:'Passau',land:'Deutschland',lat:48.5667,lon:13.4319,el:300,tz:'Europe/Berlin',snowSt:1,claef:1},{id:'cp',name:'Červar-Porat',land:'Kroatien',lat:45.2717,lon:13.6025,el:10,tz:'Europe/Zagreb'},{id:'ij',name:'IJmuiden',land:'Niederlande',lat:52.4583,lon:4.6111,el:5,tz:'Europe/Amsterdam'}];
 let L=LOCS[0];try{L=LOCS.find(x=>x.id===localStorage.getItem('pk-loc'))||L}catch(e){}
 let GEN=0;
 const $=s=>document.querySelector(s);
@@ -418,7 +436,7 @@ async function loadForecast(){
   catch(e){F=await getJSON(API+Q({elevation:L.el,past_days:10,forecast_days:16,current:CV,hourly:HV0,daily:DV0}))}
   const ct=F.current.time;F.today=ct.slice(0,10);F.hi=Math.max(0,F.hourly.time.indexOf(ct.slice(0,13)+':00'));F.ti=Math.max(0,F.daily.time.indexOf(F.today));
   loadedAt=new Date();setErr('Vorhersage','');
-  for(const f of [renderHero,renderDetails,renderHourly,renderDays])try{f()}catch(e){console.error(e)}
+  for(const f of [renderHero,renderDetails,renderHourly,renderDays,renderSnowFc,renderClaef,renderSnowEns])try{f()}catch(e){console.error(e)}
  }catch(e){if(e.message==='stale')return;console.error(e);setErr('Vorhersage','Daten konnten nicht geladen werden ('+e.message+'). Bitte Internetverbindung prüfen.');$('#n-c').textContent='Keine Verbindung zum Wetterdienst'}
 }
 async function loadModels(){
@@ -427,8 +445,8 @@ async function loadModels(){
   M={j,ms};renderModels();setErr('Modellvergleich','')}catch(e){console.error(e);setErr('Modellvergleich',e.message)}
 }
 async function loadEns(){
- try{let j;try{j=await getJSON('https://ensemble-api.open-meteo.com/v1/ensemble?'+Q({models:'ecmwf_ifs025',hourly:'temperature_2m,precipitation',forecast_days:15}))}catch(e){j=await getJSON('https://ensemble-api.open-meteo.com/v1/ensemble?'+Q({models:'icon_seamless',hourly:'temperature_2m,precipitation',forecast_days:7}))}
-  E=j;renderEns();setErr('Ensemble','')}catch(e){console.error(e);setErr('Ensemble',e.message)}
+ try{let j;try{j=await getJSON('https://ensemble-api.open-meteo.com/v1/ensemble?'+Q({models:'ecmwf_ifs025',hourly:'temperature_2m,precipitation,snowfall',forecast_days:15}))}catch(e){if(e.message==='stale')throw e;try{j=await getJSON('https://ensemble-api.open-meteo.com/v1/ensemble?'+Q({models:'ecmwf_ifs025',hourly:'temperature_2m,precipitation',forecast_days:15}))}catch(e2){if(e2.message==='stale')throw e2;j=await getJSON('https://ensemble-api.open-meteo.com/v1/ensemble?'+Q({models:'icon_seamless',hourly:'temperature_2m,precipitation',forecast_days:7}))}}
+  E=j;renderEns();try{renderSnowEns()}catch(e){console.error(e)}setErr('Ensemble','')}catch(e){console.error(e);setErr('Ensemble',e.message)}
 }
 async function loadAir(){
  try{AQ=await getJSON('https://air-quality-api.open-meteo.com/v1/air-quality?'+Q({forecast_days:4,current:'european_aqi,pm10,pm2_5,nitrogen_dioxide,ozone',hourly:'european_aqi,pm10,pm2_5,ozone,nitrogen_dioxide,alder_pollen,birch_pollen,grass_pollen,mugwort_pollen,ragweed_pollen'}));renderAir();setErr('Luftqualität','')}
@@ -601,6 +619,72 @@ function renderAir(){
  $('#poln').textContent=any?'Werte aus dem CAMS-Pollenmodell, Skala logarithmisch.':'Derzeit kein nennenswerter Pollenflug. Das Pollenmodell liefert Werte während der Blühsaison (etwa Februar bis Oktober).';
 }
 
+
+/* Schnee */
+const STF=[{id:'11059',name:'Wels/Schleißheim',lat:48.1628,lon:14.0714},{id:'11010',name:'Linz/Hörsching',lat:48.2353,lon:14.1881},{id:'11060',name:'Linz-Stadt',lat:48.2964,lon:14.2856},{id:'11055',name:'Schärding',lat:48.4642,lon:13.4344}];
+const GEO='https://dataset.api.hub.geosphere.at/v1/station/';
+const km=(a,b,c,d)=>{const r=Math.PI/180,x=(d-b)*r*Math.cos((a+c)/2*r),y=(c-a)*r;return 6371*Math.hypot(x,y)};
+let SN=null,CL=null;
+async function loadSnow(){
+ const box=$('#sn-st');SN=null;
+ if(!L.snowSt){box.innerHTML=`<h3>Gemessene Schneehöhe</h3><p class="mut">Für ${esc(L.name)} gibt es keine frei abrufbare Schneemessstation. Die Schneewerte in diesem Bereich stammen aus den Wettermodellen.</p>`;return}
+ try{
+  let st=STF;
+  try{const m=await getJSON(GEO+'current/tawes-v1-10min/metadata');const now=new Date().toISOString();
+   const a=(m.stations||[]).filter(x=>x.lat!=null&&(x.is_active!==false)&&(!x.valid_to||x.valid_to>now)).map(x=>({id:String(x.id),name:x.name,lat:+x.lat,lon:+x.lon,alt:x.altitude}));if(a.length)st=a.map(x=>({...x,name:/[a-zäöü]/.test(x.name)?x.name:String(x.name).toLowerCase().replace(/(^|[\s\/\-(])(\S)/g,(m,p,c)=>p+c.toUpperCase())}))}catch(e){if(e.message==='stale')return}
+  st=st.map(x=>({...x,d:km(L.lat,L.lon,x.lat,x.lon)})).sort((a,b)=>a.d-b.d).slice(0,8);
+  const e=new Date(),b=new Date(e-7*864e5),f=d=>d.toISOString().slice(0,16);
+  const j=await getJSON(GEO+'historical/tawes-v1-10min?'+new URLSearchParams({parameters:'SCHNEE',station_ids:st.map(x=>x.id).join(','),start:f(b),end:f(e),output_format:'geojson'}));
+  const T=j.timestamps||[];
+  for(const ft of j.features||[]){const p=ft.properties||{},o=st.find(x=>x.id===String(p.station));if(o)o.data=(p.parameters&&p.parameters.SCHNEE&&p.parameters.SCHNEE.data)||[]}
+  for(const o of st){const d=o.data||[];let k=d.length-1;while(k>=0&&d[k]==null)k--;o.last=k>=0?d[k]:null;o.lt=k>=0?T[k]:null}
+  SN={T,st};renderSnowSt();setErr('Schneemessung','')
+ }catch(e){if(e.message==='stale')return;console.error(e);box.innerHTML=`<h3>Gemessene Schneehöhe</h3><p class="mut">Die Messdaten von GeoSphere Austria konnten nicht geladen werden (${esc(e.message)}). Aktuelle Werte gibt es auch direkt bei <a href="https://data.hub.geosphere.at/" style="color:inherit">GeoSphere Austria</a>.</p>`}
+}
+function renderSnowSt(){
+ const{T,st}=SN,box=$('#sn-st');const ok=st.filter(o=>o.last!=null);
+ if(!ok.length){box.innerHTML=`<h3>Gemessene Schneehöhe</h3><p class="mut">Keine der nächstgelegenen Stationen hat in den letzten 7 Tagen eine Schneehöhe gemeldet.</p>`;return}
+ const o=ok[0],t=o.lt?new Date(o.lt):null;
+ box.innerHTML=`<h3>Gemessene Schneehöhe</h3><div class="snow-now"><b>${nf(o.last)} cm</b><span class="mut">Station ${esc(o.name)}, ${nf(o.d)} km entfernt${o.alt?`, ${nf(o.alt)} m`:''}${t?` · ${WD[t.getDay()]} ${pad(t.getHours())}:${pad(t.getMinutes())} Uhr`:''}</span></div><div class="chart" id="c-sst" style="margin-top:8px"></div><div class="sl"><span class="h">Weitere Stationen</span><span class="h">Entfernung</span><span class="h">Schneehöhe</span>${ok.slice(1,6).map(x=>`<span>${esc(x.name)}</span><span>${nf(x.d)} km</span><span><b>${nf(x.last)} cm</b></span>`).join('')}</div><p class="sm mut">Messwerte: GeoSphere Austria (CC BY 4.0), Schneepegel, letzte 7 Tage.</p>`;
+ const idx=[];for(let i=0;i<T.length;i++)if(T[i].slice(14,16)==='00')idx.push(i);
+ const TT=idx.map(i=>new Date(T[i]));
+ chart($('#c-sst'),{n:idx.length,h:170,label:'Gemessene Schneehöhe',axes:[{min:0,atLeast:5,fmt:v=>nf(v)}],tick:i=>{const t=TT[i];return t.getHours()===0?`${WD[t.getDay()]} ${t.getDate()}.`:null},tickGap:40,tipTitle:i=>{const t=TT[i];return`${WD[t.getDay()]} ${t.getDate()}.${t.getMonth()+1}. ${pad(t.getHours())}:00`},
+  series:[{type:'area',y:idx.map(i=>o.data[i]),color:'#3d7fe0',op:.25,noTip:1},{y:idx.map(i=>o.data[i]),color:'#3d7fe0',w:2.5,name:o.name,fmt:v=>nf(v)+' cm'}]});
+}
+function renderSnowFc(){
+ if(!F)return;const d=F.daily,h=F.hourly,ti=F.ti,D=d.time.slice(ti),n=D.length;
+ const sf=(d.snowfall_sum||[]).slice(ti);
+ const sd=D.map(t=>{let m=null;h.time.forEach((x,i)=>{if(x.startsWith(t)&&h.snow_depth&&h.snow_depth[i]!=null)m=Math.max(m??0,h.snow_depth[i]*100)});return m});
+ const s7=sum(sf.slice(0,7)),mi=sf.indexOf(maxv(sf));
+ $('#sn-sum').textContent=!sf.length?'Keine Schneedaten verfügbar.':s7<.5&&sum(sf)<.5?`In den nächsten 16 Tagen ist kein nennenswerter Neuschnee in Sicht.`:`Neuschnee nächste 7 Tage: ${nf(s7,1)} cm, in 16 Tagen ${nf(sum(sf),1)} cm. Am meisten Neuschnee am ${WDL[pd(D[mi]).getDay()]}, ${pd(D[mi]).getDate()}.${pd(D[mi]).getMonth()+1}. mit ${nf(sf[mi],1)} cm.`;
+ chart($('#c-sn'),{n,label:'Neuschnee und Schneehöhe',axes:[{min:0,atLeast:2,fmt:v=>nf(v)},{min:0,atLeast:5,fmt:v=>nf(v)}],tick:i=>{const t=pd(D[i]);return i===0?{t:'Heute',p:1}:`${WD[t.getDay()]} ${t.getDate()}.`},tickGap:44,tipTitle:i=>{const t=pd(D[i]);return`${WDL[t.getDay()]}, ${t.getDate()}.${t.getMonth()+1}. · ${tf(d.temperature_2m_min[ti+i])} bis ${tf(d.temperature_2m_max[ti+i])}`},
+  series:[{type:'bar',y:sf,color:'#7fb6ff',bw:.65,name:'Neuschnee',fmt:v=>nf(v,1)+' cm'},{y:sd,axis:1,color:'#3d7fe0',w:2.5,dots:3,name:'Schneehöhe',fmt:v=>nf(v)+' cm'}]});
+}
+async function loadClaef(){
+ const c=$('#sn-cl');c.hidden=true;CL=null;if(!L.claef)return;
+ try{const j=await getJSON(API+Q({elevation:L.el,forecast_days:3,hourly:'snowfall,temperature_2m',models:'geosphere_claef_austria'}));
+  if(!(j.hourly.snowfall||[]).some(v=>v!=null))return;CL=j;renderClaef()}catch(e){if(e.message!=='stale')console.error(e)}
+}
+function renderClaef(){
+ if(!CL||!F)return;const h=CL.hourly,T=h.time,now=F.current.time.slice(0,13)+':00';let s=Math.max(0,T.indexOf(now));
+ let e=T.length;while(e>s&&h.snowfall[e-1]==null)e--;const TT=T.slice(s,e),n=TT.length;if(n<6)return;
+ const fi=F.hourly.time.indexOf(TT[0]),mix=TT.map((t,k)=>F.hourly.snowfall?.[fi+k]??null);
+ const a=h.snowfall.slice(s,e),tmp=h.temperature_2m.slice(s,e);
+ $('#sn-clt').textContent=`Neuschnee bis ${WD[pd(TT[n-1]).getDay()]} ${hm(TT[n-1])} Uhr: ${nf(sum(a),1)} cm laut GeoSphere C-LAEF, ${nf(sum(mix),1)} cm laut Modellmix. Das 1-km-Modell bildet Hügel und Täler genauer ab.`;
+ $('#sn-cl').hidden=false;
+ chart($('#c-cl'),{n,label:'Schneefall C-LAEF',shade:TT.map((t,k)=>{const H=+t.slice(11,13);return H<7||H>=16}),axes:[{min:0,atLeast:.5,fmt:v=>nf(v,v%1?1:0)},{fmt:v=>nf(v)+'°'}],
+  tick:i=>{const t=pd(TT[i]),H=t.getHours();return H===0?{t:`${WD[t.getDay()]} ${t.getDate()}.`,p:1}:H%6===0?pad(H):null},vlines:TT.map((t,i)=>t.slice(11,13)==='00'?i:null).filter(v=>v!=null),tickGap:30,tipTitle:i=>{const t=pd(TT[i]);return`${WD[t.getDay()]} ${pad(t.getHours())}:00`},
+  series:[{type:'bar',y:mix,color:'#aab6c8',bw:.4,off:-.2,name:'Modellmix',fmt:v=>nf(v,1)+' cm'},{type:'bar',y:a,color:'#3d7fe0',bw:.4,off:.2,name:'C-LAEF',fmt:v=>nf(v,1)+' cm'},{y:tmp,axis:1,color:'#ff6b2c',w:1.5,name:'Temperatur',fmt:v=>nf(v,1)+'°'}],hlines:[{v:0,axis:1,color:'rgba(47,123,255,.5)'}]});
+}
+function renderSnowEns(){
+ const box=$('#sn-en');box.hidden=true;if(!E)return;const h=E.hourly,T=h.time,ks=Object.keys(h).filter(k=>/^snowfall(_member\d+)?$/.test(k));if(!ks.length)return;
+ const today=F?F.today:ymd(new Date());const days=[...new Set(T.map(t=>t.slice(0,10)))].filter(x=>x>=today);
+ const rows=days.map(dd=>{const I=[];T.forEach((t,i)=>{if(t.startsWith(dd))I.push(i)});const v=[];for(const k of ks){const a=I.map(i=>h[k][i]).filter(x=>x!=null);if(a.length>=4)v.push(sum(a))}return{dd,v}}).filter(r=>r.v.length>=5);
+ if(!rows.length)return;box.hidden=false;
+ chart($('#c-sne'),{n:rows.length,label:'Ensemble Neuschnee',axes:[{min:0,max:100,fmt:v=>nf(v)+' %'},{min:0,atLeast:2,fmt:v=>nf(v)}],tick:i=>{const t=pd(rows[i].dd);return`${WD[t.getDay()]} ${t.getDate()}.`},tickGap:44,tipTitle:i=>{const t=pd(rows[i].dd);return`${WDL[t.getDay()]}, ${t.getDate()}.${t.getMonth()+1}. · ${rows[i].v.length} Läufe`},
+  series:[{type:'bar',y:rows.map(r=>r.v.filter(x=>x>=1).length/r.v.length*100),color:'#7fb6ff',name:'Neuschnee ≥ 1 cm',fmt:v=>nf(v)+' %'},{y:rows.map(r=>quant(r.v,.5)),axis:1,color:'#0b4f9c',w:2,dots:3,name:'Median',fmt:v=>nf(v,1)+' cm'},{y:rows.map(r=>quant(r.v,.9)),axis:1,color:'#0b4f9c',w:1,dash:'3 3',name:'Viel-Schnee-Szenario (90 %)',fmt:v=>nf(v,1)+' cm'}]});
+}
+
 /* Klimaarchiv */
 async function loadArchive(){
  const pe=$('#arch-p');
@@ -765,7 +849,7 @@ function renderYear(y){
 /* Steuerung */
 for(const b of document.querySelectorAll('.seg button'))b.addEventListener('click',()=>{RANGE=+b.dataset.r;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));try{localStorage.setItem('pk-range',RANGE)}catch(e){}if(F)renderHourly()});
 try{const r=+localStorage.getItem('pk-range');if([12,48,168,999].includes(r)){RANGE=r;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.r===r))}}catch(e){}
-function refresh(){loadForecast();loadModels();loadEns();loadAir();loadWarn()}
+function refresh(){loadForecast();loadModels();loadEns();loadAir();loadWarn();loadSnow();loadClaef()}
 function radarSrc(){return'https://embed.windy.com/embed2.html?'+new URLSearchParams({lat:L.lat.toFixed(3),lon:L.lon.toFixed(3),detailLat:L.lat.toFixed(3),detailLon:L.lon.toFixed(3),width:650,height:450,zoom:8,level:'surface',overlay:'radar',product:'radar',menu:'',message:'true',marker:'true',calendar:'now',pressure:'',type:'map',location:'coordinates',detail:'',metricWind:'km/h',metricTemp:'°C',radarRange:'-1'}).toString()}
 function showLoc(){const rf=$('#radar-f'),rs=radarSrc();if(rf.getAttribute('src')!==rs)rf.setAttribute('src',rs);$('#radar-l').href=`https://www.windy.com/-Wetterradar-radar?radar,${L.lat.toFixed(3)},${L.lon.toFixed(3)},8`;document.querySelectorAll('.lnm').forEach(e=>e.textContent=L.name);document.querySelectorAll('.lel').forEach(e=>e.textContent=nf(L.el));document.title='Wetter '+L.name;
  $('#locs').innerHTML=LOCS.map(x=>`<button type="button" data-id="${x.id}" aria-current="${x===L}"><span>${esc(x.name)}<small>${esc(x.land)} · ${nf(x.el)} m</small></span></button>`).join('')}
@@ -773,7 +857,7 @@ function setLoc(id){const n=LOCS.find(x=>x.id===id);closeSheet();if(!n||n===L)re
  F=A=M=E=AQ=null;for(const k in errs)delete errs[k];setErr('','');$('#warn').innerHTML='';$('#nc').hidden=true;$('#strip').innerHTML='';$('#det').innerHTML='';$('#days').innerHTML='';
  ['#c-t','#c-c','#c-w','#c-p','#c-mod','#c-modp','#c-ens','#c-ensp','#c-aq'].forEach(s=>{$(s).innerHTML=''});$('#aq').innerHTML='';$('#pol').innerHTML='';
  $('#arch').hidden=true;$('#arch-p').hidden=false;$('#arch-p').textContent='Klimadaten werden geladen …';$('#dsel').value='';$('#n-t').textContent='–°';$('#n-c').textContent='Wetterdaten werden geladen';$('#n-f').textContent='';$('#n-s').textContent='';$('#n-ic').innerHTML='';
- showLoc();window.scrollTo(0,0);loadForecast().then(()=>loadArchive());loadModels();loadEns();loadAir();loadWarn()}
+ showLoc();window.scrollTo(0,0);$('#sn-st').innerHTML='<h3>Gemessene Schneehöhe</h3><p class="mut sm">Messdaten werden geladen …</p>';$('#c-sn').innerHTML='';$('#sn-sum').textContent='';$('#sn-cl').hidden=true;$('#sn-en').hidden=true;loadForecast().then(()=>loadArchive());loadModels();loadEns();loadAir();loadWarn();loadSnow();loadClaef()}
 const sheet=$('#sheet');let lastFocus=null;
 function closeSheet(){sheet.hidden=true;if(lastFocus)lastFocus.focus()}
 $('#gear').addEventListener('click',()=>{lastFocus=$('#gear');sheet.hidden=false;const c=sheet.querySelector('[aria-current=true]');(c||sheet.querySelector('button')).focus()});
@@ -783,7 +867,7 @@ showLoc();
 $('#rf').addEventListener('click',refresh);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&loadedAt&&Date.now()-loadedAt>5*60e3)refresh()});
 setInterval(()=>{if(!document.hidden)refresh()},10*60e3);
-loadForecast().then(()=>loadArchive());loadModels();loadEns();loadAir();loadWarn();
+loadForecast().then(()=>loadArchive());loadModels();loadEns();loadAir();loadWarn();loadSnow();loadClaef();
 }
 </script>
 </body>
