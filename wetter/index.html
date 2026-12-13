@@ -103,7 +103,7 @@ nav button{flex:none;font:inherit;font-size:13px;font-weight:700;border:0;backgr
  </div></div>
 </header>
 <div class="sheet" id="sheet" hidden><div role="dialog" aria-label="Ort wählen"><h3>Ort wählen</h3><div id="locs"></div></div></div>
-<nav><div class="scroll"><a href="#jetzt">Jetzt</a><a href="#stunden">Stunden</a><a href="#tage">16 Tage</a><a href="#modelle">Modelle</a><a href="#luft">Luft &amp; Pollen</a><a href="#rueckblick">Rückblick</a><span class="st" id="st2"></span><button id="rf" type="button">Aktualisieren</button></div></nav>
+<nav><div class="scroll"><a href="#radar">Radar</a><a href="#jetzt">Jetzt</a><a href="#stunden">Stunden</a><a href="#tage">16 Tage</a><a href="#modelle">Modelle</a><a href="#luft">Luft &amp; Pollen</a><a href="#rueckblick">Rückblick</a><span class="st" id="st2"></span><button id="rf" type="button">Aktualisieren</button></div></nav>
 <div class="wrap" id="errs"></div>
 
 <style>
@@ -117,6 +117,17 @@ nav button{flex:none;font:inherit;font-size:13px;font-weight:700;border:0;backgr
 .cl{display:grid;grid-template-columns:4.5em 1fr 3em;gap:4px 8px;align-items:center;font-size:13px;margin-top:8px}
 .flex{display:flex;gap:12px;align-items:center}
 </style>
+<style>
+.radar{position:relative;border-radius:18px;overflow:hidden;background:var(--card);height:clamp(380px,62vh,560px)}
+.radar iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+</style>
+<section id="radar"><div class="wrap">
+ <h2>Regenradar</h2>
+ <p class="lead">Niederschlagsradar mit Blitzen der letzten Stunden für <span class="lnm">Prambachkirchen</span>. Die Wiedergabetaste unten startet den Radarfilm; zoomen und verschieben geht mit zwei Fingern.</p>
+ <div class="radar"><iframe id="radar-f" title="Regenradar" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="fullscreen"></iframe></div>
+ <p class="sm mut">Radar: <a id="radar-l" href="https://www.windy.com/" style="color:inherit">Windy.com</a> (Wetterradar-Verbund und Blitzortung.org)</p>
+</div></section>
+
 <section id="jetzt"><div class="wrap">
  <h2>Jetzt im Detail</h2>
  <p class="lead">Aktuelle Werte für <span class="lnm">Prambachkirchen</span> aus dem hochauflösenden Modellmix (ICON-D2, ICON-EU, ECMWF u. a.), auf die Ortshöhe von <span class="lel">367</span> m umgerechnet.</p>
@@ -232,7 +243,7 @@ footer{padding:30px 0 40px;color:var(--mut);font-size:14px}
 footer a{color:inherit}
 </style>
 <footer><div class="wrap">
- <p>Datenquellen, alle frei und automatisch abgerufen: <a href="https://open-meteo.com/">Open-Meteo</a> (Vorhersagemodelle von DWD, ECMWF, NOAA, Météo-France, UK Met Office), <a href="https://open-meteo.com/en/docs/historical-weather-api">ERA5-Reanalyse</a> (Copernicus/ECMWF), Luftqualität <a href="https://atmosphere.copernicus.eu/">CAMS</a>, Warnungen <a href="https://warnungen.geosphere.at/">GeoSphere Austria</a>. Die Seite lädt sich alle 10 Minuten und beim Zurückkehren in die App neu.</p>
+ <p>Datenquellen, alle frei und automatisch abgerufen: <a href="https://open-meteo.com/">Open-Meteo</a> (Vorhersagemodelle von DWD, ECMWF, NOAA, Météo-France, UK Met Office), <a href="https://open-meteo.com/en/docs/historical-weather-api">ERA5-Reanalyse</a> (Copernicus/ECMWF), Luftqualität <a href="https://atmosphere.copernicus.eu/">CAMS</a>, Regenradar <a href="https://www.windy.com/">Windy.com</a>, Warnungen <a href="https://warnungen.geosphere.at/">GeoSphere Austria</a>. Die Seite lädt sich alle 10 Minuten und beim Zurückkehren in die App neu.</p>
  <p id="foot2"></p>
 </div></footer>
 
@@ -755,7 +766,8 @@ function renderYear(y){
 for(const b of document.querySelectorAll('.seg button'))b.addEventListener('click',()=>{RANGE=+b.dataset.r;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));try{localStorage.setItem('pk-range',RANGE)}catch(e){}if(F)renderHourly()});
 try{const r=+localStorage.getItem('pk-range');if([12,48,168,999].includes(r)){RANGE=r;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.r===r))}}catch(e){}
 function refresh(){loadForecast();loadModels();loadEns();loadAir();loadWarn()}
-function showLoc(){document.querySelectorAll('.lnm').forEach(e=>e.textContent=L.name);document.querySelectorAll('.lel').forEach(e=>e.textContent=nf(L.el));document.title='Wetter '+L.name;
+function radarSrc(){return'https://embed.windy.com/embed2.html?'+new URLSearchParams({lat:L.lat.toFixed(3),lon:L.lon.toFixed(3),detailLat:L.lat.toFixed(3),detailLon:L.lon.toFixed(3),width:650,height:450,zoom:8,level:'surface',overlay:'radar',product:'radar',menu:'',message:'true',marker:'true',calendar:'now',pressure:'',type:'map',location:'coordinates',detail:'',metricWind:'km/h',metricTemp:'°C',radarRange:'-1'}).toString()}
+function showLoc(){const rf=$('#radar-f'),rs=radarSrc();if(rf.getAttribute('src')!==rs)rf.setAttribute('src',rs);$('#radar-l').href=`https://www.windy.com/-Wetterradar-radar?radar,${L.lat.toFixed(3)},${L.lon.toFixed(3)},8`;document.querySelectorAll('.lnm').forEach(e=>e.textContent=L.name);document.querySelectorAll('.lel').forEach(e=>e.textContent=nf(L.el));document.title='Wetter '+L.name;
  $('#locs').innerHTML=LOCS.map(x=>`<button type="button" data-id="${x.id}" aria-current="${x===L}"><span>${esc(x.name)}<small>${esc(x.land)} · ${nf(x.el)} m</small></span></button>`).join('')}
 function setLoc(id){const n=LOCS.find(x=>x.id===id);closeSheet();if(!n||n===L)return;L=n;GEN++;try{localStorage.setItem('pk-loc',id);sessionStorage.removeItem('pk-day')}catch(e){}
  F=A=M=E=AQ=null;for(const k in errs)delete errs[k];setErr('','');$('#warn').innerHTML='';$('#nc').hidden=true;$('#strip').innerHTML='';$('#det').innerHTML='';$('#days').innerHTML='';
