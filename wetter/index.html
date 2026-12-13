@@ -51,8 +51,17 @@ select,input[type=date]{font:inherit;font-size:16px;padding:8px 12px;min-height:
 <style>
 .hero{color:var(--ink);background:var(--bg);padding:calc(env(safe-area-inset-top) + 16px) 0 20px}
 .hero .wrap>.box{background:var(--card);border-radius:22px;padding:18px 18px 16px;border-top:5px solid var(--hot)}
-.loc{display:flex;justify-content:space-between;gap:10px;align-items:baseline;font-weight:800;flex-wrap:wrap;font-size:17px}
-.loc small{font-weight:600;color:var(--mut);font-size:13px}
+.loc{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;font-weight:800;font-size:17px}
+.loc small{display:block;font-weight:600;color:var(--mut);font-size:13px}
+#gear{flex:none;width:44px;height:44px;margin:-6px -6px 0 0;border:0;border-radius:12px;background:var(--bg);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.sheet{position:fixed;inset:0;z-index:50;background:rgba(5,10,20,.45);display:flex;align-items:flex-start;justify-content:flex-end;padding:calc(env(safe-area-inset-top) + 60px) 12px 12px}
+.sheet[hidden]{display:none}
+.sheet>div{background:var(--bg);color:var(--ink);border-radius:18px;padding:10px;width:min(320px,100%);box-shadow:0 12px 40px rgba(0,0,0,.3)}
+.sheet h3{margin:6px 8px 8px;font-size:15px;color:var(--mut)}
+.sheet button{display:flex;justify-content:space-between;align-items:center;width:100%;font:inherit;font-weight:700;text-align:left;border:0;background:none;color:var(--ink);padding:12px;min-height:52px;border-radius:12px;cursor:pointer}
+.sheet button small{display:block;font-weight:600;color:var(--mut);font-size:13px}
+.sheet button[aria-current=true]{background:var(--card)}
+.sheet button[aria-current=true]::after{content:"✓";color:var(--hot);font-size:20px}
 .top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;margin-top:6px}
 .big{font-size:clamp(88px,22vw,160px);font-weight:800;line-height:.92;letter-spacing:-.045em;color:var(--hot)}
 .cond{font-size:clamp(20px,3.4vw,28px);font-weight:700;line-height:1.2}
@@ -82,7 +91,7 @@ nav button{flex:none;font:inherit;font-size:13px;font-weight:700;border:0;backgr
 </style>
 <header class="hero" id="hero">
  <div class="wrap"><div class="box">
-  <div class="loc"><span>Prambachkirchen · 367 m</span><small id="stamp">Lade Daten …</small></div>
+  <div class="loc"><span><span class="lnm">Prambachkirchen</span> · <span class="lel">367</span> m<small id="stamp">Lade Daten …</small></span><button id="gear" type="button" aria-label="Ort wählen" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.8 7.8 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.5 7.5 0 0 0-1.7-1L14.9 3h-4l-.4 2.9a7.5 7.5 0 0 0-1.7 1l-2.5-1-2 3.5L6.4 11a7.8 7.8 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.5 7.5 0 0 0 1.7 1l.4 2.9h4l.4-2.9a7.5 7.5 0 0 0 1.7-1l2.5 1 2-3.5zM12.9 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-.9 0)"/></svg></button></div>
   <div class="top">
    <div><div class="big" id="n-t">–°</div><div class="cond" id="n-c">Wetterdaten werden geladen</div><p class="sub" id="n-f"></p></div>
    <div id="n-ic"></div>
@@ -93,6 +102,7 @@ nav button{flex:none;font:inherit;font-size:13px;font-weight:700;border:0;backgr
   <div class="strip" id="strip"></div>
  </div></div>
 </header>
+<div class="sheet" id="sheet" hidden><div role="dialog" aria-label="Ort wählen"><h3>Ort wählen</h3><div id="locs"></div></div></div>
 <nav><div class="scroll"><a href="#jetzt">Jetzt</a><a href="#stunden">Stunden</a><a href="#tage">16 Tage</a><a href="#modelle">Modelle</a><a href="#luft">Luft &amp; Pollen</a><a href="#rueckblick">Rückblick</a><span class="st" id="st2"></span><button id="rf" type="button">Aktualisieren</button></div></nav>
 <div class="wrap" id="errs"></div>
 
@@ -109,7 +119,7 @@ nav button{flex:none;font:inherit;font-size:13px;font-weight:700;border:0;backgr
 </style>
 <section id="jetzt"><div class="wrap">
  <h2>Jetzt im Detail</h2>
- <p class="lead">Aktuelle Werte für Prambachkirchen aus dem hochauflösenden Modellmix (ICON-D2, ICON-EU, ECMWF u. a.), auf die Ortshöhe von 367 m umgerechnet.</p>
+ <p class="lead">Aktuelle Werte für <span class="lnm">Prambachkirchen</span> aus dem hochauflösenden Modellmix (ICON-D2, ICON-EU, ECMWF u. a.), auf die Ortshöhe von <span class="lel">367</span> m umgerechnet.</p>
  <div class="grid" id="det"></div>
 </div></section>
 
@@ -192,7 +202,7 @@ td.n{font-weight:800;white-space:nowrap}
 </style>
 <section id="rueckblick"><div class="wrap">
  <h2 id="rb-h">Wetterrückblick seit 1940</h2>
- <p class="lead">Tageswerte für Prambachkirchen aus der ERA5-Reanalyse des europäischen Copernicus-Klimadienstes (ca. 9–25 km Raster), ergänzt um die letzten Tage aus den Modellanalysen. Vergleichsbasis ist das Klimamittel 1991–2020.</p>
+ <p class="lead">Tageswerte für <span class="lnm">Prambachkirchen</span> aus der ERA5-Reanalyse des europäischen Copernicus-Klimadienstes (ca. 9–25 km Raster), ergänzt um die letzten Tage aus den Modellanalysen. Vergleichsbasis ist das Klimamittel 1991–2020.</p>
  <div id="arch-p" class="prog">Klimadaten werden geladen …</div>
  <div id="arch" hidden>
   <div class="kf" id="ytd"></div>
@@ -228,7 +238,9 @@ footer a{color:inherit}
 
 <script>
 {
-const LAT=48.3196,LON=13.9036,ELEV=367,TZ='Europe/Vienna';
+const LOCS=[{id:'pk',name:'Prambachkirchen',land:'Österreich',lat:48.3196,lon:13.9036,el:367,tz:'Europe/Vienna',warn:1},{id:'pa',name:'Passau',land:'Deutschland',lat:48.5667,lon:13.4319,el:300,tz:'Europe/Berlin'},{id:'cp',name:'Červar-Porat',land:'Kroatien',lat:45.2717,lon:13.6025,el:10,tz:'Europe/Zagreb'},{id:'ij',name:'IJmuiden',land:'Niederlande',lat:52.4583,lon:4.6111,el:5,tz:'Europe/Amsterdam'}];
+let L=LOCS[0];try{L=LOCS.find(x=>x.id===localStorage.getItem('pk-loc'))||L}catch(e){}
+let GEN=0;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf=(v,d=0)=>{if(v==null||!isFinite(v))return'–';let x=+(+v).toFixed(d);if(x===0)x=0;return x.toLocaleString('de-AT',{minimumFractionDigits:d,maximumFractionDigits:d}).replace('-','−')};
@@ -383,24 +395,24 @@ const HV='temperature_2m,apparent_temperature,relative_humidity_2m,dew_point_2m,
 const DV='weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_max,apparent_temperature_min,sunrise,sunset,daylight_duration,sunshine_duration,uv_index_max,precipitation_sum,rain_sum,snowfall_sum,precipitation_hours,precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant,shortwave_radiation_sum,et0_fao_evapotranspiration';
 const HV0='temperature_2m,apparent_temperature,relative_humidity_2m,dew_point_2m,precipitation_probability,precipitation,weather_code,pressure_msl,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m,is_day';
 const DV0='weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,daylight_duration,precipitation_sum,precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant';
-const Q=o=>new URLSearchParams(Object.assign({latitude:LAT,longitude:LON,timezone:TZ},o)).toString();
-async function getJSON(u){const r=await fetch(u,{cache:'no-store'});if(!r.ok){let t='';try{t=(await r.json()).reason||''}catch(e){}throw new Error(`HTTP ${r.status} ${t}`)}return r.json()}
+const Q=o=>new URLSearchParams(Object.assign({latitude:L.lat,longitude:L.lon,timezone:L.tz},o)).toString();
+async function getJSON(u){const g=GEN;const r=await fetch(u,{cache:'no-store'});if(!r.ok){let t='';try{t=(await r.json()).reason||''}catch(e){}throw new Error(`HTTP ${r.status} ${t}`)}const j=await r.json();if(g!==GEN)throw new Error('stale');return j}
 const errs={};
-function setErr(k,msg){errs[k]=msg;$('#errs').innerHTML=Object.entries(errs).filter(e=>e[1]).map(([k,m])=>`<div class="err">${esc(k)}: ${esc(m)}</div>`).join('')}
+function setErr(k,msg){if(msg==='stale')return;errs[k]=msg;$('#errs').innerHTML=Object.entries(errs).filter(e=>e[1]).map(([k,m])=>`<div class="err">${esc(k)}: ${esc(m)}</div>`).join('')}
 let F=null,A=null,M=null,E=null,AQ=null,RANGE=48,loadedAt=null;
 
 async function loadForecast(){
  try{
-  try{F=await getJSON(API+Q({elevation:ELEV,past_days:10,forecast_days:16,current:CV,hourly:HV,daily:DV,minutely_15:'precipitation',past_minutely_15:4,forecast_minutely_15:24}))}
-  catch(e){F=await getJSON(API+Q({elevation:ELEV,past_days:10,forecast_days:16,current:CV,hourly:HV0,daily:DV0}))}
+  try{F=await getJSON(API+Q({elevation:L.el,past_days:10,forecast_days:16,current:CV,hourly:HV,daily:DV,minutely_15:'precipitation',past_minutely_15:4,forecast_minutely_15:24}))}
+  catch(e){F=await getJSON(API+Q({elevation:L.el,past_days:10,forecast_days:16,current:CV,hourly:HV0,daily:DV0}))}
   const ct=F.current.time;F.today=ct.slice(0,10);F.hi=Math.max(0,F.hourly.time.indexOf(ct.slice(0,13)+':00'));F.ti=Math.max(0,F.daily.time.indexOf(F.today));
   loadedAt=new Date();setErr('Vorhersage','');
   for(const f of [renderHero,renderDetails,renderHourly,renderDays])try{f()}catch(e){console.error(e)}
- }catch(e){console.error(e);setErr('Vorhersage','Daten konnten nicht geladen werden ('+e.message+'). Bitte Internetverbindung prüfen.');$('#n-c').textContent='Keine Verbindung zum Wetterdienst'}
+ }catch(e){if(e.message==='stale')return;console.error(e);setErr('Vorhersage','Daten konnten nicht geladen werden ('+e.message+'). Bitte Internetverbindung prüfen.');$('#n-c').textContent='Keine Verbindung zum Wetterdienst'}
 }
 async function loadModels(){
  const ms=['icon_seamless','ecmwf_ifs025','gfs_seamless','meteofrance_seamless','ukmo_seamless'];
- try{let j;try{j=await getJSON(API+Q({elevation:ELEV,forecast_days:10,hourly:'temperature_2m,precipitation',models:ms.join(',')}));}catch(e){ms.pop();j=await getJSON(API+Q({elevation:ELEV,forecast_days:10,hourly:'temperature_2m,precipitation',models:ms.join(',')}))}
+ try{let j;try{j=await getJSON(API+Q({elevation:L.el,forecast_days:10,hourly:'temperature_2m,precipitation',models:ms.join(',')}));}catch(e){ms.pop();j=await getJSON(API+Q({elevation:L.el,forecast_days:10,hourly:'temperature_2m,precipitation',models:ms.join(',')}))}
   M={j,ms};renderModels();setErr('Modellvergleich','')}catch(e){console.error(e);setErr('Modellvergleich',e.message)}
 }
 async function loadEns(){
@@ -413,7 +425,8 @@ async function loadAir(){
 }
 async function loadWarn(){
  const el=$('#warn');
- try{const j=await getJSON(`https://warnungen.zamg.at/wsapp/api/getWarningsForCoords?lon=${LON}&lat=${LAT}&lang=de`);
+ if(!L.warn){el.innerHTML='';return}
+ try{const j=await getJSON(`https://warnungen.zamg.at/wsapp/api/getWarningsForCoords?lon=${L.lon}&lat=${L.lat}&lang=de`);
   const out=[];const walk=o=>{if(!o||typeof o!=='object')return;if(Array.isArray(o)){o.forEach(walk);return}
    const r=o.rawinfo||o;const lvl=r.wlevel??o.warnstufeid;if(lvl!=null&&(o.text||o.meteotext||r.wtype!=null)){out.push({lvl:+lvl,txt:o.text||o.meteotext||'',start:r.start||o.begin,end:r.end||o.end,typ:r.wtype??o.warntypid})}else Object.values(o).forEach(walk)};
   walk(j);
@@ -473,7 +486,7 @@ function renderDetails(){
  cards.push(`<div class="card dt"><h3>Mond</h3><div class="flex">${moonSvg(mo.age,mo.syn)}<div><div class="v" style="font-size:22px">${mo.nm}</div><p>${nf(mo.ill*100)} % beleuchtet<br>Vollmond ${mo.full.getDate()}.${mo.full.getMonth()+1}. · Neumond ${mo.nw.getDate()}.${mo.nw.getMonth()+1}.</p></div></div></div>`);
  if(h.cloud_cover_low)cards.push(`<div class="card dt"><h3>Bewölkung</h3><div class="v">${nf(c.cloud_cover)} <small>%</small></div><div class="cl">${[['Tief',H('cloud_cover_low'),'#8392a8'],['Mittel',H('cloud_cover_mid'),'#aab6c8'],['Hoch',H('cloud_cover_high'),'#c3ccd9']].map(([l,v,col])=>`<span>${l}</span><div class="mb" style="margin:0"><span style="width:${v||0}%;background:${col}"></span></div><span>${nf(v)} %</span>`).join('')}</div></div>`);
  if(h.snow_depth){const sd=H('snow_depth'),fl=H('freezing_level_height'),sn24=sum((h.snowfall||[]).slice(hi,hi+24));
-  cards.push(`<div class="card dt"><h3>Schnee &amp; Frost</h3><div class="v">${nf((sd||0)*100)} <small>cm Schneehöhe</small></div><p>Neuschnee nächste 24 Std.: ${nf(sn24,1)} cm<br>Nullgradgrenze ${fl!=null?nf(Math.round(fl/50)*50):'–'} m${fl!=null?` (${fl<ELEV?'unter':'über'} Ortshöhe)`:''}<br>Frost nächste Nacht: ${minv(h.temperature_2m.slice(hi,hi+24))<0?'ja, bis '+tf(minv(h.temperature_2m.slice(hi,hi+24)),1):'nein'}</p></div>`)}
+  cards.push(`<div class="card dt"><h3>Schnee &amp; Frost</h3><div class="v">${nf((sd||0)*100)} <small>cm Schneehöhe</small></div><p>Neuschnee nächste 24 Std.: ${nf(sn24,1)} cm<br>Nullgradgrenze ${fl!=null?nf(Math.round(fl/50)*50):'–'} m${fl!=null?` (${fl<L.el?'unter':'über'} Ortshöhe)`:''}<br>Frost nächste Nacht: ${minv(h.temperature_2m.slice(hi,hi+24))<0?'ja, bis '+tf(minv(h.temperature_2m.slice(hi,hi+24)),1):'nein'}</p></div>`)}
  if(h.cape){const cp=maxv(h.cape.slice(hi,hi+24));cards.push(`<div class="card dt"><h3>Gewitterpotenzial</h3><div class="v">${nf(cp)} <small>J/kg CAPE</small></div><p>${cp<300?'Kaum Energie für Gewitter':cp<1000?'Gering, einzelne Schauer möglich':cp<2500?'Mäßig, Gewitter möglich':'Hoch, kräftige Gewitter möglich'} (Höchstwert nächste 24 Std.)</p></div>`)}
  if(h.soil_temperature_0cm){const so=H('soil_temperature_0cm'),sm=H('soil_moisture_0_to_1cm');cards.push(`<div class="card dt"><h3>Boden &amp; Garten</h3><div class="v">${tf(so,1)} <small>Oberfläche</small></div><p>Bodenfeuchte ${sm!=null?nf(sm*100):'–'} Vol.-%${d.et0_fao_evapotranspiration?`<br>Verdunstung heute ${nf(d.et0_fao_evapotranspiration[ti],1)} mm`:''}<br>Niederschlag letzte 7 Tage ${nf(sum(d.precipitation_sum.slice(Math.max(0,ti-7),ti)),1)} mm</p></div>`)}
  $('#det').innerHTML=cards.join('');
@@ -581,15 +594,16 @@ function renderAir(){
 async function loadArchive(){
  const pe=$('#arch-p');
  const end=new Date();end.setDate(end.getDate()-1);
- const key='pk-archive-v1';
+ const key='pk-archive-v1-'+L.id,g=GEN;
  try{const c=JSON.parse(localStorage.getItem(key)||'null');if(c&&c.d===ymd(new Date())&&c.j){procArchive(c.j);return}}catch(e){}
- const url=e=>'https://archive-api.open-meteo.com/v1/archive?'+Q({elevation:ELEV,start_date:'1940-01-01',end_date:ymd(e),daily:'temperature_2m_max,temperature_2m_min,temperature_2m_mean,precipitation_sum,snowfall_sum,sunshine_duration'});
- const get=async u=>{const r=await fetch(u);if(!r.ok){let t='';try{t=(await r.json()).reason||''}catch(e){}throw new Error(`HTTP ${r.status} ${t}`)}
+ const url=e=>'https://archive-api.open-meteo.com/v1/archive?'+Q({elevation:L.el,start_date:'1940-01-01',end_date:ymd(e),daily:'temperature_2m_max,temperature_2m_min,temperature_2m_mean,precipitation_sum,snowfall_sum,sunshine_duration'});
+ const get=async u=>{const r=await fetch(u);if(g!==GEN)throw new Error('stale');if(!r.ok){let t='';try{t=(await r.json()).reason||''}catch(e){}throw new Error(`HTTP ${r.status} ${t}`)}
   if(!r.body||!r.body.getReader)return r.json();const rd=r.body.getReader(),ch=[];let got=0;for(;;){const{done,value}=await rd.read();if(done)break;ch.push(value);got+=value.length;pe.textContent=`Klimadaten seit 1940 werden geladen … ${nf(got/1048576,1)} MB empfangen`}
   const b=new Uint8Array(got);let o=0;for(const c of ch){b.set(c,o);o+=c.length}return JSON.parse(new TextDecoder().decode(b))};
  try{let j;try{j=await get(url(end))}catch(e){const e2=new Date();e2.setDate(e2.getDate()-8);j=await get(url(e2))}
-  try{localStorage.setItem(key,JSON.stringify({d:ymd(new Date()),j}))}catch(e){}
-  procArchive(j)}catch(e){console.error(e);pe.textContent='Klimadaten konnten nicht geladen werden ('+e.message+').'}
+  if(g!==GEN)return;
+  try{for(const k of Object.keys(localStorage))if(k.startsWith('pk-archive'))localStorage.removeItem(k);localStorage.setItem(key,JSON.stringify({d:ymd(new Date()),j}))}catch(e){}
+  procArchive(j)}catch(e){if(e.message==='stale')return;console.error(e);pe.textContent='Klimadaten konnten nicht geladen werden ('+e.message+').'}
 }
 function procArchive(j){
  const D=j.daily,T=D.time.slice(),mx=D.temperature_2m_max.slice(),mn=D.temperature_2m_min.slice(),me=D.temperature_2m_mean.slice(),pr=D.precipitation_sum.slice(),sn=D.snowfall_sum.slice(),su=D.sunshine_duration.slice();
@@ -741,6 +755,19 @@ function renderYear(y){
 for(const b of document.querySelectorAll('.seg button'))b.addEventListener('click',()=>{RANGE=+b.dataset.r;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));try{localStorage.setItem('pk-range',RANGE)}catch(e){}if(F)renderHourly()});
 try{const r=+localStorage.getItem('pk-range');if([12,48,168,999].includes(r)){RANGE=r;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.r===r))}}catch(e){}
 function refresh(){loadForecast();loadModels();loadEns();loadAir();loadWarn()}
+function showLoc(){document.querySelectorAll('.lnm').forEach(e=>e.textContent=L.name);document.querySelectorAll('.lel').forEach(e=>e.textContent=nf(L.el));document.title='Wetter '+L.name;
+ $('#locs').innerHTML=LOCS.map(x=>`<button type="button" data-id="${x.id}" aria-current="${x===L}"><span>${esc(x.name)}<small>${esc(x.land)} · ${nf(x.el)} m</small></span></button>`).join('')}
+function setLoc(id){const n=LOCS.find(x=>x.id===id);closeSheet();if(!n||n===L)return;L=n;GEN++;try{localStorage.setItem('pk-loc',id);sessionStorage.removeItem('pk-day')}catch(e){}
+ F=A=M=E=AQ=null;for(const k in errs)delete errs[k];setErr('','');$('#warn').innerHTML='';$('#nc').hidden=true;$('#strip').innerHTML='';$('#det').innerHTML='';$('#days').innerHTML='';
+ ['#c-t','#c-c','#c-w','#c-p','#c-mod','#c-modp','#c-ens','#c-ensp','#c-aq'].forEach(s=>{$(s).innerHTML=''});$('#aq').innerHTML='';$('#pol').innerHTML='';
+ $('#arch').hidden=true;$('#arch-p').hidden=false;$('#arch-p').textContent='Klimadaten werden geladen …';$('#dsel').value='';$('#n-t').textContent='–°';$('#n-c').textContent='Wetterdaten werden geladen';$('#n-f').textContent='';$('#n-s').textContent='';$('#n-ic').innerHTML='';
+ showLoc();window.scrollTo(0,0);loadForecast().then(()=>loadArchive());loadModels();loadEns();loadAir();loadWarn()}
+const sheet=$('#sheet');let lastFocus=null;
+function closeSheet(){sheet.hidden=true;if(lastFocus)lastFocus.focus()}
+$('#gear').addEventListener('click',()=>{lastFocus=$('#gear');sheet.hidden=false;const c=sheet.querySelector('[aria-current=true]');(c||sheet.querySelector('button')).focus()});
+sheet.addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(b)setLoc(b.dataset.id);else if(e.target===sheet)closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sheet.hidden)closeSheet()});
+showLoc();
 $('#rf').addEventListener('click',refresh);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&loadedAt&&Date.now()-loadedAt>5*60e3)refresh()});
 setInterval(()=>{if(!document.hidden)refresh()},10*60e3);
