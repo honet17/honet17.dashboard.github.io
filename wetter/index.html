@@ -494,6 +494,11 @@ function renderHero(){
  $('#stamp').textContent=ts;$('#st2').textContent='Stand '+pad(loadedAt.getHours())+':'+pad(loadedAt.getMinutes());
 }
 
+
+const wchill=(t,v)=>t==null||v==null||t>10||v<4.8?null:13.12+.6215*t-11.37*v**.16+.3965*t*v**.16;
+function hindex(t,rh){if(t==null||rh==null||t<27||rh<40)return null;const T=t*9/5+32,R=rh;const hi=-42.379+2.04901523*T+10.14333127*R-.22475541*T*R-.00683783*T*T-.05481717*R*R+.00122874*T*T*R+.00085282*T*R*R-.00000199*T*T*R*R;return(hi-32)*5/9}
+const STRESS=[[-39,'Extremer Kältestress','#5b3cc4'],[-26,'Starker Kältestress','#2f5fd6'],[-13,'Mäßiger Kältestress','#2f7bff'],[0,'Leichter Kältestress','#7fb6ff'],[20,'Behaglich','#3ccf6e'],[26,'Leichte Wärmebelastung','#ffd23f'],[32,'Mäßige Wärmebelastung','#ffa62b'],[38,'Starke Wärmebelastung','#ff6b2c'],[1e9,'Extreme Wärmebelastung','#c2185b']];
+const stress=v=>STRESS.find(x=>v<x[0])||STRESS[8];
 /* Detailkarten */
 function renderDetails(){
  const c=F.current,h=F.hourly,d=F.daily,hi=F.hi,ti=F.ti,H=k=>h[k]?.[hi];
@@ -518,7 +523,12 @@ function renderDetails(){
   cards.push(`<div class="card dt"><h3>Schnee &amp; Frost</h3><div class="v">${nf((sd||0)*100)} <small>cm Schneehöhe</small></div><p>Neuschnee nächste 24 Std.: ${nf(sn24,1)} cm<br>Nullgradgrenze ${fl!=null?nf(Math.round(fl/50)*50):'–'} m${fl!=null?` (${fl<L.el?'unter':'über'} Ortshöhe)`:''}<br>Frost nächste Nacht: ${minv(h.temperature_2m.slice(hi,hi+24))<0?'ja, bis '+tf(minv(h.temperature_2m.slice(hi,hi+24)),1):'nein'}</p></div>`)}
  if(h.cape){const cp=maxv(h.cape.slice(hi,hi+24));cards.push(`<div class="card dt"><h3>Gewitterpotenzial</h3><div class="v">${nf(cp)} <small>J/kg CAPE</small></div><p>${cp<300?'Kaum Energie für Gewitter':cp<1000?'Gering, einzelne Schauer möglich':cp<2500?'Mäßig, Gewitter möglich':'Hoch, kräftige Gewitter möglich'} (Höchstwert nächste 24 Std.)</p></div>`)}
  if(h.soil_temperature_0cm){const so=H('soil_temperature_0cm'),sm=H('soil_moisture_0_to_1cm');cards.push(`<div class="card dt"><h3>Boden &amp; Garten</h3><div class="v">${tf(so,1)} <small>Oberfläche</small></div><p>Bodenfeuchte ${sm!=null?nf(sm*100):'–'} Vol.-%${d.et0_fao_evapotranspiration?`<br>Verdunstung heute ${nf(d.et0_fao_evapotranspiration[ti],1)} mm`:''}<br>Niederschlag letzte 7 Tage ${nf(sum(d.precipitation_sum.slice(Math.max(0,ti-7),ti)),1)} mm</p></div>`)}
+ {const t=c.temperature_2m,ap=c.apparent_temperature,wc=wchill(t,c.wind_speed_10m),hx=hindex(t,c.relative_humidity_2m),st=stress(ap);
+  cards.splice(1,0,`<div class="card dt"><h3>Gefühlte Temperatur</h3><div class="v">${tf(ap,1)}</div><p><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${st[2]};margin-right:6px"></span><b style="color:var(--ink)">${st[1]}</b><br>Windchill ${wc!=null?tf(wc,1):'– (erst unter 10° mit Wind)'} · Hitzeindex ${hx!=null?tf(hx,1):'– (erst ab 27° und schwül)'}</p><div class="chart" id="c-feel" style="margin-top:6px"></div><p class="sm">nächste 48 Std.: Temperatur, gefühlt, Windchill</p></div>`)}
  $('#det').innerHTML=cards.join('');
+ {const s0=hi,e=Math.min(h.time.length,hi+48),TT=h.time.slice(s0,e),T=h.temperature_2m.slice(s0,e),AP=h.apparent_temperature.slice(s0,e),WC=T.map((t,k)=>wchill(t,h.wind_speed_10m[s0+k])),HX=T.map((t,k)=>hindex(t,h.relative_humidity_2m[s0+k]));const deg=v=>nf(v,1)+'°';
+  chart($('#c-feel'),{n:TT.length,h:130,pl:30,label:'Gefühlte Temperatur',axes:[{ticks:3,fmt:v=>nf(v)+'°'}],tick:i=>{const H=+TT[i].slice(11,13);return H===0?{t:WD[pd(TT[i]).getDay()],p:1}:H===12?'12':null},tickGap:28,tipTitle:i=>{const t=pd(TT[i]);return`${WD[t.getDay()]} ${pad(t.getHours())}:00 · ${stress(AP[i])[1]}`},
+   series:[{y:T,color:'#ff6b2c',w:1.5,name:'Temperatur',fmt:deg},{y:AP,color:'#a35cff',w:2.5,name:'Gefühlt',fmt:deg},{y:WC,color:'#2f7bff',w:1.5,dash:'4 3',name:'Windchill',fmt:deg},{y:HX,color:'#c2185b',w:1.5,dash:'4 3',name:'Hitzeindex',fmt:deg}]})}
 }
 const day=c=>c.is_day===1||c.is_day===true;
 
