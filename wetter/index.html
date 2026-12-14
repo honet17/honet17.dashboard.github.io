@@ -102,8 +102,8 @@ nav button{flex:none;font:inherit;font-size:13px;font-weight:700;border:0;backgr
   <div class="strip" id="strip"></div>
  </div></div>
 </header>
-<div class="sheet" id="sheet" hidden><div role="dialog" aria-label="Ort wählen"><h3>Ort wählen</h3><div id="locs"></div></div></div>
-<nav><div class="scroll"><a href="#radar">Radar</a><a href="#jetzt">Jetzt</a><a href="#stunden">Stunden</a><a href="#tage">16 Tage</a><a href="#schnee">Schnee</a><a href="#modelle">Modelle</a><a href="#luft">Luft &amp; Pollen</a><a href="#rueckblick">Rückblick</a><span class="st" id="st2"></span><button id="rf" type="button">Aktualisieren</button></div></nav>
+<div class="sheet" id="sheet" hidden><div role="dialog" aria-label="Ort wählen"><h3>Ort wählen</h3><div id="locs"></div><h3>Webcams: Windy-Schlüssel</h3><form class="keyrow" id="keyf"><input id="keyi" type="password" autocomplete="off" placeholder="API-Schlüssel einfügen" aria-label="Windy-Webcam-Schlüssel"><button type="submit">Speichern</button></form></div></div>
+<nav><div class="scroll"><a href="#radar">Radar</a><a href="#webcams">Webcams</a><a href="#jetzt">Jetzt</a><a href="#stunden">Stunden</a><a href="#tage">16 Tage</a><a href="#schnee">Schnee</a><a href="#modelle">Modelle</a><a href="#luft">Luft &amp; Pollen</a><a href="#rueckblick">Rückblick</a><span class="st" id="st2"></span><button id="rf" type="button">Aktualisieren</button></div></nav>
 <div class="wrap" id="errs"></div>
 
 <style>
@@ -138,6 +138,25 @@ nav button{flex:none;font:inherit;font-size:13px;font-weight:700;border:0;backgr
  <p class="lead">Niederschlagsradar mit Blitzen der letzten Stunden für <span class="lnm">Prambachkirchen</span>. Die Wiedergabetaste unten startet den Radarfilm; zoomen und verschieben geht mit zwei Fingern.</p>
  <div class="radar"><iframe id="radar-f" title="Regenradar" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="fullscreen"></iframe></div>
  <p class="sm mut">Radar: <a id="radar-l" href="https://www.windy.com/" style="color:inherit">Windy.com</a> (Wetterradar-Verbund und Blitzortung.org)</p>
+</div></section>
+
+<style>
+.cams{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}
+.cam{background:var(--card);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.cam .ph{position:relative;aspect-ratio:16/9;background:var(--line)}
+.cam .ph img,.cam .ph iframe{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0;display:block}
+.cam .ph span{position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;font-weight:700;padding:2px 8px;border-radius:8px}
+.cam .tx{padding:10px 12px 12px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.cam .tx b{display:block;font-size:15px;line-height:1.25}.cam .tx small{color:var(--mut);font-size:13px}
+.cam button,.keyrow button{flex:none;font:inherit;font-size:13px;font-weight:700;border:0;border-radius:10px;background:var(--bg);color:var(--ink);padding:0 12px;min-height:40px;cursor:pointer}
+.keyrow{display:flex;gap:8px;margin:4px 8px 8px}.keyrow input{flex:1;font:inherit;font-size:16px;padding:8px 10px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.keyrow button{background:var(--hot);color:#fff}
+</style>
+<section id="webcams"><div class="wrap">
+ <h2>Webcams</h2>
+ <p class="lead">Aktuelle Bilder der Webcams im Umkreis von <span class="lnm">Prambachkirchen</span>, nach Entfernung sortiert. Antippen öffnet die Webcam bei Windy, „Zeitraffer“ spielt den heutigen Tag ab.</p>
+ <div id="cams" class="cams"></div>
+ <p class="sm mut" id="cams-n"></p>
 </div></section>
 
 <section id="jetzt"><div class="wrap">
@@ -744,6 +763,25 @@ function renderSnowEns(){
   series:[{type:'bar',y:rows.map(r=>r.v.filter(x=>x>=1).length/r.v.length*100),color:'#7fb6ff',name:'Neuschnee ≥ 1 cm',fmt:v=>nf(v)+' %'},{y:rows.map(r=>quant(r.v,.5)),axis:1,color:'#0b4f9c',w:2,dots:3,name:'Median',fmt:v=>nf(v,1)+' cm'},{y:rows.map(r=>quant(r.v,.9)),axis:1,color:'#0b4f9c',w:1,dash:'3 3',name:'Viel-Schnee-Szenario (90 %)',fmt:v=>nf(v,1)+' cm'}]});
 }
 
+/* Webcams (Windy Webcams API v3) */
+async function loadCams(){
+ const box=$('#cams'),note=$('#cams-n');let key='';try{key=localStorage.getItem('pk-wkey')||''}catch(e){}
+ if(!key){box.innerHTML='';note.innerHTML=`Für die Webcams braucht die App einen kostenlosen Schlüssel von Windy: auf <a href="https://api.windy.com/keys" style="color:inherit">api.windy.com/keys</a> anmelden, einen Schlüssel für die „Webcams API“ erzeugen und ihn über das Zahnrad oben rechts einfügen. Er wird nur in diesem Browser gespeichert, nicht auf GitHub.`;return}
+ const g=GEN;note.textContent='Webcams werden geladen …';
+ try{const u='https://api.windy.com/webcams/api/v3/webcams?'+new URLSearchParams({nearby:`${L.lat},${L.lon},40`,limit:'12',include:'images,location,urls,player',lang:'de'});
+  const r=await fetch(u,{headers:{'x-windy-api-key':key}});if(g!==GEN)return;
+  if(!r.ok)throw new Error(r.status===401||r.status===403?'Schlüssel ungültig ('+r.status+')':'HTTP '+r.status);
+  const j=await r.json();if(g!==GEN)return;
+  const ok=u2=>typeof u2==='string'&&/^https:\/\//.test(u2)?u2:'';
+  const list=(j.webcams||[]).map(w=>({w,d:w.location?km(L.lat,L.lon,+w.location.latitude,+w.location.longitude):null})).filter(x=>x.w.status!=='inactive').sort((a,b)=>(a.d??999)-(b.d??999));
+  if(!list.length){box.innerHTML='';note.textContent='Im Umkreis von 40 km wurden keine Webcams gefunden.';return}
+  box.innerHTML=list.map(({w,d},i)=>{const im=w.images||{},cur=im.current||{},img=ok(cur.preview||cur.thumbnail||(im.daylight||{}).preview),link=ok((w.urls||{}).detail)||'https://www.windy.com/webcams',pl=ok((w.player||{}).day),t=w.lastUpdatedOn?new Date(w.lastUpdatedOn):null;
+   return`<div class="cam"><a class="ph" href="${esc(link)}" target="_blank" rel="noopener">${img?`<img src="${esc(img)}" alt="${esc(w.title||'Webcam')}" loading="lazy">`:''}${t&&!isNaN(t)?`<span>${t.getDate()}.${t.getMonth()+1}. ${pad(t.getHours())}:${pad(t.getMinutes())}</span>`:''}</a><div class="tx"><div><b>${esc(w.title||'Webcam')}</b><small>${d!=null?nf(d,d<10?1:0)+' km':''}${w.location&&w.location.city?' · '+esc(w.location.city):''}</small></div>${pl?`<button type="button" data-pl="${esc(pl)}">Zeitraffer</button>`:''}</div></div>`}).join('');
+  note.innerHTML='Webcams: <a href="https://www.windy.com/webcams" style="color:inherit">Windy.com</a>. Die Bilder werden alle 10 Minuten neu geladen.';
+ }catch(e){if(g!==GEN)return;console.error(e);box.innerHTML='';note.textContent='Webcams konnten nicht geladen werden: '+e.message+'. Bitte den Schlüssel über das Zahnrad prüfen.'}
+}
+$('#cams').addEventListener('click',e=>{const b=e.target.closest('button[data-pl]');if(!b)return;const ph=b.closest('.cam').querySelector('.ph');ph.outerHTML=`<div class="ph"><iframe src="${esc(b.dataset.pl)}" title="Zeitraffer" allow="fullscreen" loading="lazy"></iframe></div>`;b.remove()});
+
 /* Klimaarchiv */
 async function loadArchive(){
  const pe=$('#arch-p');
@@ -908,7 +946,7 @@ function renderYear(y){
 /* Steuerung */
 for(const b of document.querySelectorAll('.seg button'))b.addEventListener('click',()=>{RANGE=+b.dataset.r;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));try{localStorage.setItem('pk-range',RANGE)}catch(e){}if(F)renderHourly()});
 try{const r=+localStorage.getItem('pk-range');if([12,48,168,999].includes(r)){RANGE=r;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.r===r))}}catch(e){}
-function refresh(){loadForecast();loadModels();loadEns();loadAir();loadWarn();loadSnow();loadClaef()}
+function refresh(){loadForecast();loadModels();loadEns();loadAir();loadWarn();loadSnow();loadClaef();loadCams()}
 function radarSrc(){return'https://embed.windy.com/embed2.html?'+new URLSearchParams({lat:L.lat.toFixed(3),lon:L.lon.toFixed(3),detailLat:L.lat.toFixed(3),detailLon:L.lon.toFixed(3),width:650,height:450,zoom:8,level:'surface',overlay:'radar',product:'radar',menu:'',message:'true',marker:'true',calendar:'now',pressure:'',type:'map',location:'coordinates',detail:'',metricWind:'km/h',metricTemp:'°C',radarRange:'-1'}).toString()}
 function showLoc(){const rf=$('#radar-f'),rs=radarSrc();if(rf.getAttribute('src')!==rs)rf.setAttribute('src',rs);$('#radar-l').href=`https://www.windy.com/-Wetterradar-radar?radar,${L.lat.toFixed(3)},${L.lon.toFixed(3)},8`;document.querySelectorAll('.lnm').forEach(e=>e.textContent=L.name);document.querySelectorAll('.lel').forEach(e=>e.textContent=nf(L.el));document.title='Wetter '+L.name;
  $('#locs').innerHTML=LOCS.map(x=>`<button type="button" data-id="${x.id}" aria-current="${x===L}"><span>${esc(x.name)}<small>${esc(x.land)} · ${nf(x.el)} m</small></span></button>`).join('')}
@@ -916,17 +954,19 @@ function setLoc(id){const n=LOCS.find(x=>x.id===id);closeSheet();if(!n||n===L)re
  F=A=M=E=AQ=null;for(const k in errs)delete errs[k];setErr('','');$('#warn').innerHTML='';$('#nc').hidden=true;$('#strip').innerHTML='';$('#det').innerHTML='';$('#days').innerHTML='';
  ['#c-t','#c-c','#c-w','#c-p','#c-mod','#c-modp','#c-ens','#c-ensp','#c-aq'].forEach(s=>{$(s).innerHTML=''});$('#aq').innerHTML='';$('#pol').innerHTML='';
  $('#arch').hidden=true;$('#arch-p').hidden=false;$('#arch-p').textContent='Klimadaten werden geladen …';$('#dsel').value='';$('#n-t').textContent='–°';$('#n-c').textContent='Wetterdaten werden geladen';$('#n-f').textContent='';$('#n-s').textContent='';$('#n-ic').innerHTML='';
- showLoc();window.scrollTo(0,0);$('#sn-st').innerHTML='<h3>Gemessene Schneehöhe</h3><p class="mut sm">Messdaten werden geladen …</p>';$('#c-sn').innerHTML='';$('#sn-sum').textContent='';$('#sn-cl').hidden=true;$('#sn-en').hidden=true;loadForecast().then(()=>loadArchive());loadModels();loadEns();loadAir();loadWarn();loadSnow();loadClaef()}
+ showLoc();window.scrollTo(0,0);$('#sn-st').innerHTML='<h3>Gemessene Schneehöhe</h3><p class="mut sm">Messdaten werden geladen …</p>';$('#c-sn').innerHTML='';$('#sn-sum').textContent='';$('#sn-cl').hidden=true;$('#sn-en').hidden=true;loadForecast().then(()=>loadArchive());loadModels();loadEns();loadAir();loadWarn();loadSnow();loadClaef();loadCams()}
 const sheet=$('#sheet');let lastFocus=null;
 function closeSheet(){sheet.hidden=true;if(lastFocus)lastFocus.focus()}
 $('#gear').addEventListener('click',()=>{lastFocus=$('#gear');sheet.hidden=false;const c=sheet.querySelector('[aria-current=true]');(c||sheet.querySelector('button')).focus()});
 sheet.addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(b)setLoc(b.dataset.id);else if(e.target===sheet)closeSheet()});
+try{$('#keyi').value=localStorage.getItem('pk-wkey')||''}catch(e){}
+$('#keyf').addEventListener('submit',e=>{e.preventDefault();try{localStorage.setItem('pk-wkey',$('#keyi').value.trim())}catch(x){}closeSheet();loadCams()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sheet.hidden)closeSheet()});
 showLoc();
 $('#rf').addEventListener('click',refresh);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&loadedAt&&Date.now()-loadedAt>5*60e3)refresh()});
 setInterval(()=>{if(!document.hidden)refresh()},10*60e3);
-loadForecast().then(()=>loadArchive());loadModels();loadEns();loadAir();loadWarn();loadSnow();loadClaef();
+loadForecast().then(()=>loadArchive());loadModels();loadEns();loadAir();loadWarn();loadSnow();loadClaef();loadCams();
 }
 </script>
 </body>
