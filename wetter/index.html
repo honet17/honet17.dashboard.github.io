@@ -129,7 +129,9 @@ nav button{flex:none;font:inherit;font-size:13px;font-weight:700;border:0;backgr
 #det{grid-auto-flow:dense}
 .moon{grid-column:1/-1}.moon .v{font-size:34px}
 .mph{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:12px}.mph div{background:var(--bg);border-radius:10px;padding:8px;text-align:center;font-size:13px}.mph b{display:block;font-size:14px;color:var(--ink)}.mph span{color:var(--mut);font-size:12px}
-.erows{display:grid;gap:6px}.erow{display:flex;justify-content:space-between;gap:10px;background:var(--bg);border-radius:12px;padding:8px 10px;border-left:5px solid var(--line);color:var(--ink);font-size:14px}.erow small{display:block;color:var(--mut);font-size:12px}.erow .vv{color:var(--ink);font-weight:700}.erow span{text-align:right;font-weight:800;white-space:nowrap}.erow.ok{border-left-color:#3ccf6e}.erow.part{border-left-color:#ffb347}.erow.no{opacity:.6}
+.erows{display:grid;gap:6px}.erow{display:flex;justify-content:space-between;gap:10px;background:var(--bg);border-radius:12px;padding:8px 10px;border-left:5px solid var(--line);color:var(--ink);font-size:14px}.erow small{display:block;color:var(--mut);font-size:12px}.erow .vv{color:var(--ink);font-weight:700}.erow span{text-align:right;font-weight:800;white-space:nowrap}.erow.ok{border-left-color:#3ccf6e}.erow.low{border-left-color:#ffd23f}
+.ob{height:6px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden;max-width:220px}.ob i{display:block;height:100%;background:#f5a300;border-radius:3px}
+.sec2{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}.erow.part{border-left-color:#ffb347}.erow.no{opacity:.6}
 
 </style>
 <style>
@@ -573,7 +575,7 @@ function sunCard(c,d,ti){
  const rows=[['first','Erstes Licht',tdt(d6),'Beginn der bürgerlichen Dämmerung'],['blue','Blaue Stunde',rng(d6,d4),'Sonne 6° bis 4° unter dem Horizont'],['up','Sonnenaufgang',hm(sr),srA!=null?dirDe(srA):''],['gold','Goldene Stunde',rng(d4,g6),'weiches, warmes Licht'],['noon','Höchststand',tdt(S.noon),`Sonnenhöhe ${nf(S.alt)}°`],['gold','Goldene Stunde',rng(h6,e4),'weiches, warmes Licht'],['down','Sonnenuntergang',hm(ss),ssA!=null?dirDe(ssA):''],['blue','Blaue Stunde',rng(e4,e6),'tiefblauer Himmel'],['last','Letztes Licht',tdt(e6),'Ende der bürgerlichen Dämmerung']];
  const dlt=dl?Math.floor(dl/3600)+' h '+pad(Math.round(dl%3600/60))+' min':'–';
  return`<div class="card dt sun"><h3>Sonne <span>Tageslänge ${dlt}</span></h3><div class="sunw"><div>${arc}${band}<p>${dl&&dly?`${dl-dly>=0?'+':'−'}${Math.floor(Math.abs(dl-dly)/60)} min ${pad(Math.round(Math.abs(dl-dly)%60))} s Tageslicht im Vergleich zu gestern<br>`:''}Sonnenschein heute ${nf((d.sunshine_duration?.[ti]||0)/3600,1)} h${d.shortwave_radiation_sum?` · Einstrahlung ${nf(d.shortwave_radiation_sum[ti],1)} MJ/m²`:''}</p></div>
-  <div class="srows">${rows.map(r=>`<div class="srow${r[0]==='up'||r[0]==='down'?' key':''}">${sunIco(r[0])}<span>${r[1]}${r[3]?`<small>${r[3]}</small>`:''}</span><b>${esc(r[2])}</b></div>`).join('')}</div></div></div>`;
+  <div class="srows">${rows.map(r=>`<div class="srow${r[0]==='up'||r[0]==='down'?' key':''}">${sunIco(r[0])}<span>${r[1]}${r[3]?`<small>${r[3]}</small>`:''}</span><b>${esc(r[2])}</b></div>`).join('')}</div></div><div class="secw"><h3 style="color:var(--ink);font-size:16px;margin:14px 0 4px">Nächste Sonnenfinsternisse in ${esc(L.name)}</h3><div id="secl" class="erows sec2"><p class="sm">Wird berechnet …</p></div><p class="sm">Nur Finsternisse, die am Ort zu sehen sind. Bedeckung = verdeckter Anteil der Sonnenscheibe. Niemals ohne zertifizierte Finsternisbrille in die Sonne schauen.</p></div></div>`;
 }
 /* Astronomie: Sonne & Mond (Formeln nach SunCalc), Mondfinsternisse (NASA, TD-70 s) */
 const AS=(()=>{const rad=Math.PI/180,e=rad*23.4397,J1970=2440588,J2000=2451545;
@@ -624,6 +626,22 @@ function moonCard(){
   <div class="mph">${next.map(n=>`<div><b>${dfmt(n.t,{weekday:'short',day:'numeric',month:'numeric'})}</b><span>${n.n}</span></div>`).join('')}</div></div>
   <div><h3 style="color:var(--ink);font-size:16px;margin:0 0 4px">Nächste Mondfinsternisse</h3><p class="sm" style="margin:0 0 8px">${nextVis?`Die nächste in ${esc(L.name)} sichtbare: <b style="color:var(--ink)">${dfmt(nextVis.v.tm,{day:'numeric',month:'long',year:'numeric'})}</b>`:''}</p><div class="erows">${eRows}</div><p class="sm">Zeiten: NASA-Finsterniskatalog. Die Sichtbarkeit wird aus dem Mondstand am Ort berechnet.</p></div></div></div>`;
 }
+/* Sonnenfinsternisse am Ort (astronomy-engine, MIT-Lizenz) */
+let ASTRO=null;const SECL={};
+function astroLib(){return ASTRO||(ASTRO=new Promise((res,rej)=>{if(window.Astronomy)return res(window.Astronomy);const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js';sc.onload=()=>window.Astronomy?res(window.Astronomy):rej(new Error('Rechenbibliothek fehlt'));sc.onerror=()=>{ASTRO=null;rej(new Error('Rechenbibliothek nicht ladbar'))};document.head.appendChild(sc)}))}
+const SKD={partial:'Partielle Sonnenfinsternis',annular:'Ringförmige Sonnenfinsternis',total:'Totale Sonnenfinsternis'};
+async function fillSolar(){
+ const box=$('#secl');if(!box)return;const id=L.id,g=GEN;
+ try{let list=SECL[id];
+  if(!list){const A=await astroLib();if(g!==GEN)return;const o=new A.Observer(L.lat,L.lon,L.el);list=[];let e=A.SearchLocalSolarEclipse(new Date(),o);for(let i=0;i<6&&e;i++){list.push(e);e=A.NextLocalSolarEclipse(e.peak.time,o)}SECL[id]=list}
+  if(g!==GEN||!document.body.contains(box))return;
+  const hh=dt=>dfmt(dt,{hour:'2-digit',minute:'2-digit',hourCycle:'h23'}),D=ev=>ev.time.date;
+  box.innerHTML=list.map(e=>{const ob=Math.round(e.obscuration*100),pk=D(e.peak),notes=[];
+   if(e.partial_begin.altitude<0)notes.push('beginnt vor Sonnenaufgang');if(e.partial_end.altitude<0)notes.push('endet nach Sonnenuntergang');
+   const cl=e.kind==='total'||e.kind==='annular'?'ok':ob>=20?'part':'low';
+   return`<div class="erow ${cl}"><div><b>${dfmt(pk,{weekday:'short',day:'numeric',month:'long',year:'numeric'})}</b><small>${SKD[e.kind]||'Sonnenfinsternis'} · ${hh(D(e.partial_begin))}–${hh(D(e.partial_end))} Uhr</small><small class="vv">Bedeckung ${ob} % · Sonne ${nf(e.peak.altitude)}° hoch${notes.length?' · '+notes.join(', '):''}</small><div class="ob"><i style="width:${Math.max(2,ob)}%"></i></div></div><span>${hh(pk)}<small>Maximum</small></span></div>`}).join('');
+ }catch(e){if(g!==GEN)return;console.error(e);box.innerHTML=`<p class="sm">Die Sonnenfinsternisse konnten nicht berechnet werden (${esc(e.message)}).</p>`}
+}
 /* Detailkarten */
 function renderDetails(){
  const c=F.current,h=F.hourly,d=F.daily,hi=F.hi,ti=F.ti,H=k=>h[k]?.[hi];
@@ -648,6 +666,7 @@ function renderDetails(){
  {const t=c.temperature_2m,ap=c.apparent_temperature,wc=wchill(t,c.wind_speed_10m),hx=hindex(t,c.relative_humidity_2m),st=stress(ap);
   cards.splice(1,0,`<div class="card dt"><h3>Gefühlte Temperatur</h3><div class="v">${tf(ap,1)}</div><p><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${st[2]};margin-right:6px"></span><b style="color:var(--ink)">${st[1]}</b><br>Windchill ${wc!=null?tf(wc,1):'– (erst unter 10° mit Wind)'} · Hitzeindex ${hx!=null?tf(hx,1):'– (erst ab 27° und schwül)'}</p><div class="chart" id="c-feel" style="margin-top:6px"></div><p class="sm">nächste 48 Std.: Temperatur, gefühlt, Windchill</p></div>`)}
  $('#det').innerHTML=cards.join('');
+ fillSolar();
  {const s0=hi,e=Math.min(h.time.length,hi+48),TT=h.time.slice(s0,e),T=h.temperature_2m.slice(s0,e),AP=h.apparent_temperature.slice(s0,e),WC=T.map((t,k)=>wchill(t,h.wind_speed_10m[s0+k])),HX=T.map((t,k)=>hindex(t,h.relative_humidity_2m[s0+k]));const deg=v=>nf(v,1)+'°';
   chart($('#c-feel'),{n:TT.length,h:130,pl:30,label:'Gefühlte Temperatur',axes:[{ticks:3,fmt:v=>nf(v)+'°'}],tick:i=>{const H=+TT[i].slice(11,13);return H===0?{t:WD[pd(TT[i]).getDay()],p:1}:H===12?'12':null},tickGap:28,tipTitle:i=>{const t=pd(TT[i]);return`${WD[t.getDay()]} ${pad(t.getHours())}:00 · ${stress(AP[i])[1]}`},
    series:[{y:T,color:'#ff6b2c',w:1.5,name:'Temperatur',fmt:deg},{y:AP,color:'#a35cff',w:2.5,name:'Gefühlt',fmt:deg},{y:WC,color:'#2f7bff',w:1.5,dash:'4 3',name:'Windchill',fmt:deg},{y:HX,color:'#c2185b',w:1.5,dash:'4 3',name:'Hitzeindex',fmt:deg}]})}
