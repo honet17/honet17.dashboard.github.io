@@ -201,6 +201,7 @@ nav button{flex:none;font:inherit;font-size:13px;font-weight:700;border:0;backgr
   <div class="card" id="sn-cl" hidden><h3>Die nächsten 2,5 Tage im 1-km-Modell</h3><p class="sm mut" id="sn-clt"></p><div class="lg"><span><i style="background:#3d7fe0"></i>GeoSphere C-LAEF (1 km)</span><span><i style="background:#aab6c8"></i>Modellmix</span><span><i style="background:var(--hot)"></i>Temperatur</span></div><div class="chart" id="c-cl"></div></div>
   <div class="card" id="sn-en" hidden><h3>Ensemble: Wahrscheinlichkeit für Neuschnee</h3><div class="lg"><span><i style="background:#7fb6ff"></i>Anteil der Läufe mit ≥ 1 cm</span><span><i style="background:#0b4f9c"></i>Median-Menge cm</span></div><div class="chart" id="c-sne"></div></div>
  </div>
+ <div id="ski" hidden><h2 style="margin-top:28px">Skigebiete</h2><p class="lead">Webcams und Schneeprognose am Berg für Filzmoos, Flachau, Schladming und Saalbach.</p><div id="ski-b"><p class="sm mut">Wird geladen …</p></div></div>
 </div></section>
 
 <section id="modelle"><div class="wrap">
@@ -239,6 +240,7 @@ nav button{flex:none;font:inherit;font-size:13px;font-weight:700;border:0;backgr
 .cam button,.keyrow button{flex:none;font:inherit;font-size:13px;font-weight:700;border:0;border-radius:10px;background:var(--bg);color:var(--ink);padding:0 12px;min-height:40px;cursor:pointer}
 .keyrow{display:flex;gap:8px;margin:4px 8px 8px}.keyrow input{flex:1;font:inherit;font-size:16px;padding:8px 10px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 .keyrow button{background:var(--hot);color:#fff}
+.skr{margin:0 0 22px}.skr .cams{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:min(80%,300px);overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.skr .cam{scroll-snap-align:start}.skr h3{font-size:20px;margin:0 0 2px}.skr p{margin:0 0 10px}
 </style>
 <section id="webcams"><div class="wrap">
  <h2>Webcams</h2>
@@ -855,6 +857,29 @@ async function loadCams(){
 }
 $('#cams').addEventListener('click',e=>{const b=e.target.closest('button[data-pl]');if(!b)return;const ph=b.closest('.cam').querySelector('.ph');ph.outerHTML=`<div class="ph"><iframe src="${esc(b.dataset.pl)}" title="Zeitraffer" allow="fullscreen" loading="lazy"></iframe></div>`;b.remove()});
 
+/* Skigebiete (nur Prambachkirchen) */
+const SKI=[{n:'Filzmoos',lat:47.4333,lon:13.5167,el:1400},{n:'Flachau',lat:47.3447,lon:13.3911,el:1600},{n:'Schladming',lat:47.3942,lon:13.6878,el:1600},{n:'Saalbach',lat:47.3917,lon:12.6361,el:1600}];
+function camHTML(w,d){const ok=u2=>typeof u2==='string'&&/^https:\/\//.test(u2)?u2:'';const im=w.images||{},cur=im.current||{},img=ok(cur.preview||cur.thumbnail||(im.daylight||{}).preview),link=ok((w.urls||{}).detail)||'https://www.windy.com/webcams',pl=ok((w.player||{}).day),t=w.lastUpdatedOn?new Date(w.lastUpdatedOn):null;
+ return`<div class="cam"><a class="ph" href="${esc(link)}" target="_blank" rel="noopener">${img?`<img src="${esc(img)}" alt="${esc(w.title||'Webcam')}" loading="lazy">`:''}${t&&!isNaN(t)?`<span>${t.getDate()}.${t.getMonth()+1}. ${pad(t.getHours())}:${pad(t.getMinutes())}</span>`:''}</a><div class="tx"><div><b>${esc(w.title||'Webcam')}</b><small>${d!=null?nf(d,d<10?1:0)+' km':''}${w.location&&w.location.city?' · '+esc(w.location.city):''}</small></div>${pl?`<button type="button" data-pl="${esc(pl)}">Zeitraffer</button>`:''}</div></div>`}
+async function loadSki(){
+ const sec=$('#ski');if(L.id!=='pk'){sec.hidden=true;return}sec.hidden=false;const g=GEN;
+ let key='';try{key=localStorage.getItem('pk-wkey')||''}catch(e){}
+ const body=$('#ski-b');
+ /* Schneeprognose am Berg */
+ let fc=null;try{const r=await fetch('https://api.open-meteo.com/v1/forecast?'+new URLSearchParams({latitude:SKI.map(x=>x.lat).join(','),longitude:SKI.map(x=>x.lon).join(','),elevation:SKI.map(x=>x.el).join(','),daily:'snowfall_sum,temperature_2m_max,temperature_2m_min',hourly:'snow_depth',forecast_days:7,timezone:'Europe/Vienna'}));if(r.ok){fc=await r.json();if(!Array.isArray(fc))fc=[fc]}}catch(e){}
+ if(g!==GEN)return;
+ const cams=await Promise.all(SKI.map(async s=>{if(!key)return null;try{const r=await fetch('https://api.windy.com/webcams/api/v3/webcams?'+new URLSearchParams({nearby:`${s.lat},${s.lon},12`,limit:'4',include:'images,location,urls,player',lang:'de'}),{headers:{'x-windy-api-key':key}});if(!r.ok)return{err:'HTTP '+r.status};return await r.json()}catch(e){return{err:e.message}}}));
+ if(g!==GEN)return;
+ body.innerHTML=SKI.map((s,k)=>{const f=fc&&fc[k],dd=f&&f.daily,hd=f&&f.hourly;
+  const sn7=dd?sum(dd.snowfall_sum):null,sd=hd?maxv((hd.snow_depth||[]).slice(0,24)):null;
+  const line=dd?`Neuschnee 7 Tage: <b>${nf(sn7,0)} cm</b> · Schneehöhe ${sd!=null?nf(sd*100)+' cm':'–'} · heute ${tf(dd.temperature_2m_min[0])} bis ${tf(dd.temperature_2m_max[0])} (Modell, ${nf(s.el)} m)`:'';
+  const c=cams[k];let ch;
+  if(!key)ch='';else if(!c||c.err)ch=`<p class="sm mut">Webcams nicht abrufbar${c&&c.err?' ('+esc(c.err)+')':''}.</p>`;
+  else{const l=(c.webcams||[]).filter(w=>w.status!=='inactive').map(w=>({w,d:w.location?km(s.lat,s.lon,+w.location.latitude,+w.location.longitude):null})).sort((a,b)=>(a.d??99)-(b.d??99));ch=l.length?`<div class="cams">${l.map(x=>camHTML(x.w,x.d)).join('')}</div>`:'<p class="sm mut">Keine Webcams gefunden.</p>'}
+  return`<div class="skr"><h3>${esc(s.n)}</h3><p class="sm mut">${line}</p>${ch}</div>`}).join('')+(key?'':'<p class="sm mut">Für die Webcam-Bilder bitte den Windy-Schlüssel über das Zahnrad eintragen.</p>');
+}
+$('#ski').addEventListener('click',e=>{const b=e.target.closest('button[data-pl]');if(!b)return;const ph=b.closest('.cam').querySelector('.ph');ph.outerHTML=`<div class="ph"><iframe src="${esc(b.dataset.pl)}" title="Zeitraffer" allow="fullscreen" loading="lazy"></iframe></div>`;b.remove()});
+
 /* Klimaarchiv */
 async function loadArchive(){
  const pe=$('#arch-p');
@@ -1019,7 +1044,7 @@ function renderYear(y){
 /* Steuerung */
 for(const b of document.querySelectorAll('.seg button'))b.addEventListener('click',()=>{RANGE=+b.dataset.r;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));try{localStorage.setItem('pk-range',RANGE)}catch(e){}if(F)renderHourly()});
 try{const r=+localStorage.getItem('pk-range');if([12,48,168,999].includes(r)){RANGE=r;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.r===r))}}catch(e){}
-function refresh(){loadForecast();loadModels();loadEns();loadAir();loadWarn();loadSnow();loadClaef();loadCams()}
+function refresh(){loadForecast();loadModels();loadEns();loadAir();loadWarn();loadSnow();loadClaef();loadCams();loadSki()}
 function radarSrc(){return'https://embed.windy.com/embed2.html?'+new URLSearchParams({lat:L.lat.toFixed(3),lon:L.lon.toFixed(3),detailLat:L.lat.toFixed(3),detailLon:L.lon.toFixed(3),width:650,height:450,zoom:8,level:'surface',overlay:'radar',product:'radar',menu:'',message:'true',marker:'true',calendar:'now',pressure:'',type:'map',location:'coordinates',detail:'',metricWind:'km/h',metricTemp:'°C',radarRange:'-1'}).toString()}
 function showLoc(){const rf=$('#radar-f'),rs=radarSrc();if(rf.getAttribute('src')!==rs)rf.setAttribute('src',rs);$('#radar-l').href=`https://www.windy.com/-Wetterradar-radar?radar,${L.lat.toFixed(3)},${L.lon.toFixed(3)},8`;document.querySelectorAll('.lnm').forEach(e=>e.textContent=L.name);document.querySelectorAll('.lel').forEach(e=>e.textContent=nf(L.el));document.title='Wetter '+L.name;
  $('#locs').innerHTML=LOCS.map(x=>`<button type="button" data-id="${x.id}" aria-current="${x===L}"><span>${esc(x.name)}<small>${esc(x.land)} · ${nf(x.el)} m</small></span></button>`).join('')}
@@ -1027,19 +1052,19 @@ function setLoc(id){const n=LOCS.find(x=>x.id===id);closeSheet();if(!n||n===L)re
  F=A=M=E=AQ=null;for(const k in errs)delete errs[k];setErr('','');$('#warn').innerHTML='';$('#nc').hidden=true;$('#strip').innerHTML='';$('#det').innerHTML='';$('#days').innerHTML='';
  ['#c-t','#c-c','#c-w','#c-p','#c-mod','#c-modp','#c-ens','#c-ensp','#c-aq'].forEach(s=>{$(s).innerHTML=''});$('#aq').innerHTML='';$('#pol').innerHTML='';
  $('#arch').hidden=true;$('#arch-p').hidden=false;$('#arch-p').textContent='Klimadaten werden geladen …';$('#dsel').value='';$('#n-t').textContent='–°';$('#n-c').textContent='Wetterdaten werden geladen';$('#n-f').textContent='';$('#n-s').textContent='';$('#n-ic').innerHTML='';
- showLoc();window.scrollTo(0,0);$('#sn-st').innerHTML='<h3>Gemessene Schneehöhe</h3><p class="mut sm">Messdaten werden geladen …</p>';$('#c-sn').innerHTML='';$('#sn-sum').textContent='';$('#sn-cl').hidden=true;$('#sn-en').hidden=true;loadForecast().then(()=>loadArchive());loadModels();loadEns();loadAir();loadWarn();loadSnow();loadClaef();loadCams()}
+ showLoc();window.scrollTo(0,0);$('#sn-st').innerHTML='<h3>Gemessene Schneehöhe</h3><p class="mut sm">Messdaten werden geladen …</p>';$('#c-sn').innerHTML='';$('#sn-sum').textContent='';$('#sn-cl').hidden=true;$('#sn-en').hidden=true;loadForecast().then(()=>loadArchive());loadModels();loadEns();loadAir();loadWarn();loadSnow();loadClaef();loadCams();loadSki()}
 const sheet=$('#sheet');let lastFocus=null;
 function closeSheet(){sheet.hidden=true;if(lastFocus)lastFocus.focus()}
 $('#gear').addEventListener('click',()=>{lastFocus=$('#gear');sheet.hidden=false;const c=sheet.querySelector('[aria-current=true]');(c||sheet.querySelector('button')).focus()});
 sheet.addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(b)setLoc(b.dataset.id);else if(e.target===sheet)closeSheet()});
 try{$('#keyi').value=localStorage.getItem('pk-wkey')||''}catch(e){}
-$('#keyf').addEventListener('submit',e=>{e.preventDefault();try{localStorage.setItem('pk-wkey',$('#keyi').value.trim())}catch(x){}closeSheet();loadCams()});
+$('#keyf').addEventListener('submit',e=>{e.preventDefault();try{localStorage.setItem('pk-wkey',$('#keyi').value.trim())}catch(x){}closeSheet();loadCams();loadSki()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sheet.hidden)closeSheet()});
 showLoc();
 $('#rf').addEventListener('click',refresh);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&loadedAt&&Date.now()-loadedAt>5*60e3)refresh()});
 setInterval(()=>{if(!document.hidden)refresh()},10*60e3);
-loadForecast().then(()=>loadArchive());loadModels();loadEns();loadAir();loadWarn();loadSnow();loadClaef();loadCams();
+loadForecast().then(()=>loadArchive());loadModels();loadEns();loadAir();loadWarn();loadSnow();loadClaef();loadCams();loadSki();
 }
 </script>
 </body>
