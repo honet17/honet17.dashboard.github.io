@@ -182,18 +182,6 @@ body{padding-bottom:calc(env(safe-area-inset-bottom) + 96px)}
  <div class="grid" id="det"></div>
 </div></section>
 
-<section id="stunden" class="tabp"><div class="wrap">
- <h2>Stunde für Stunde</h2>
- <p class="lead">Fingertippen oder mit der Maus über die Grafik fahren zeigt die genauen Werte. Grau hinterlegt ist die Nacht.</p>
- <div class="seg" role="group" aria-label="Zeitraum"><button data-r="12" aria-pressed="false">12 Std.</button><button data-r="48" aria-pressed="true">48 Std.</button><button data-r="168" aria-pressed="false">7 Tage</button><button data-r="999" aria-pressed="false">16 Tage</button></div>
- <div class="two">
-  <div class="card"><h3>Temperatur &amp; Niederschlag</h3><div class="lg"><span><i style="background:var(--hot)"></i>Temperatur</span><span><i style="background:#a35cff"></i>Gefühlt</span><span><i style="background:#2bb3a3"></i>Taupunkt</span><span><i style="background:var(--rain)"></i>Niederschlag mm/h</span></div><div class="chart" id="c-t"></div></div>
-  <div class="card"><h3>Bewölkung &amp; Regenrisiko</h3><div class="lg"><span><i style="background:#8392a8"></i>Tiefe Wolken</span><span><i style="background:#aab6c8"></i>Mittelhohe</span><span><i style="background:#d2dae6"></i>Hohe</span><span><i style="background:var(--rain)"></i>Regenwahrscheinlichkeit</span></div><div class="chart" id="c-c"></div></div>
-  <div class="card"><h3>Wind &amp; Böen</h3><div class="lg"><span><i style="background:#2bb3a3"></i>Mittelwind km/h</span><span><i style="background:#ff4d6d"></i>Böen</span><span>Pfeile: Windrichtung</span></div><div class="chart" id="c-w"></div></div>
-  <div class="card"><h3>Luftdruck &amp; Sonnenschein</h3><div class="lg"><span><i style="background:#7b61ff"></i>Luftdruck hPa</span><span><i style="background:var(--sun)"></i>Sonnenminuten je Stunde</span></div><div class="chart" id="c-p"></div></div>
- </div>
-</div></section>
-
 <style>
 .days{display:grid;gap:2px}
 .days details{background:var(--card);border-radius:14px}
@@ -215,6 +203,19 @@ body{padding-bottom:calc(env(safe-area-inset-bottom) + 96px)}
  <p class="lead">Balken zeigen die Spanne von Tiefst- bis Höchstwert. Die Kennzahl rechts vergleicht das Tagesmaximum mit dem Mittel 1991–2020 für dieses Datum. Antippen öffnet alle Details des Tages.</p>
  <div class="days" id="days"></div>
 </div></section>
+
+<section id="stunden" class="tabp"><div class="wrap">
+ <h2>Stunde für Stunde</h2>
+ <p class="lead">Fingertippen oder mit der Maus über die Grafik fahren zeigt die genauen Werte. Grau hinterlegt ist die Nacht.</p>
+ <div class="seg" role="group" aria-label="Zeitraum"><button data-r="12" aria-pressed="false">12 Std.</button><button data-r="48" aria-pressed="true">48 Std.</button><button data-r="168" aria-pressed="false">7 Tage</button><button data-r="999" aria-pressed="false">16 Tage</button></div>
+ <div class="two">
+  <div class="card"><h3>Temperatur &amp; Niederschlag</h3><div class="lg"><span><i style="background:var(--hot)"></i>Temperatur</span><span><i style="background:#a35cff"></i>Gefühlt</span><span><i style="background:#2bb3a3"></i>Taupunkt</span><span><i style="background:var(--rain)"></i>Niederschlag mm/h</span></div><div class="chart" id="c-t"></div></div>
+  <div class="card"><h3>Bewölkung &amp; Regenrisiko</h3><div class="lg"><span><i style="background:#8392a8"></i>Tiefe Wolken</span><span><i style="background:#aab6c8"></i>Mittelhohe</span><span><i style="background:#d2dae6"></i>Hohe</span><span><i style="background:var(--rain)"></i>Regenwahrscheinlichkeit</span></div><div class="chart" id="c-c"></div></div>
+  <div class="card"><h3>Wind &amp; Böen</h3><div class="lg"><span><i style="background:#2bb3a3"></i>Mittelwind km/h</span><span><i style="background:#ff4d6d"></i>Böen</span><span>Pfeile: Windrichtung</span></div><div class="chart" id="c-w"></div></div>
+  <div class="card"><h3>Luftdruck &amp; Sonnenschein</h3><div class="lg"><span><i style="background:#7b61ff"></i>Luftdruck hPa</span><span><i style="background:var(--sun)"></i>Sonnenminuten je Stunde</span></div><div class="chart" id="c-p"></div></div>
+ </div>
+</div></section>
+
 
 <style>
 .snow-now{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}
