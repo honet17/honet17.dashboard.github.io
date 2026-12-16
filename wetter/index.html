@@ -1160,7 +1160,7 @@ function showTab(t,keep){if(!TABS[t])t='jetzt';if(t==='schnee'&&L.noSnow)t='jetz
  const sub=!!SUBN[t];document.querySelectorAll('.tabbar button').forEach(b=>{const on=b.dataset.t===t||(b.dataset.t==='mehr'&&sub);b.setAttribute('aria-selected',on);if(b.dataset.t==='mehr')b.querySelector('span').textContent=sub?SUBN[t]:'Mehr'});
  morem.querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',b.dataset.t===t));morem.hidden=true;
  try{history.replaceState(null,'','#tab-'+t);sessionStorage.setItem('pk-tab',t)}catch(e){}
- window.scrollTo(0,keep?window.scrollY:(TPOS[t]||0))}
+ window.scrollTo(0,keep?window.scrollY:t==='vorhersage'?0:(TPOS[t]||0))}
 document.querySelector('.tabbar').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;if(b.dataset.t==='mehr'){morem.hidden=!morem.hidden;$('#mm-schnee').hidden=!!L.noSnow;return}if(b.dataset.t===TAB){window.scrollTo({top:0,behavior:'smooth'});return}showTab(b.dataset.t)});
 morem.addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(b)showTab(b.dataset.t)});
 document.addEventListener('click',e=>{if(!morem.hidden&&!e.target.closest('#morem')&&!e.target.closest('.tabbar'))morem.hidden=true});
