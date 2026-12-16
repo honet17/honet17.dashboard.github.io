@@ -127,6 +127,8 @@ nav button{flex:none;font:inherit;font-size:13px;font-weight:700;border:0;backgr
 .srow b{font-size:16px;white-space:nowrap}
 .srow.key{background:var(--bg)}.srow.key b{font-size:19px}
 #det{grid-auto-flow:dense}
+.pres{grid-column:1/-1}.pfc{color:var(--ink)!important;font-weight:700;font-size:15px!important;text-align:center}
+.pf{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px}.pf div{background:var(--bg);border-radius:10px;padding:8px 10px}.pf span{display:block;font-size:12px;color:var(--mut)}.pf b{display:block;font-size:18px;color:var(--ink)}.pf small{font-size:12px;color:var(--mut)}
 .moon{grid-column:1/-1}.moon .v{font-size:34px}
 .mph{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:12px}.mph div{background:var(--bg);border-radius:10px;padding:8px;text-align:center;font-size:13px}.mph b{display:block;font-size:14px;color:var(--ink)}.mph span{color:var(--mut);font-size:12px}
 .erows{display:grid;gap:6px}.erow{display:flex;justify-content:space-between;gap:10px;background:var(--bg);border-radius:12px;padding:8px 10px;border-left:5px solid var(--line);color:var(--ink);font-size:14px}.erow small{display:block;color:var(--mut);font-size:12px}.erow .vv{color:var(--ink);font-weight:700}.erow span{text-align:right;font-weight:800;white-space:nowrap}.erow.ok{border-left-color:#3ccf6e}.erow.low{border-left-color:#ffd23f}
@@ -644,14 +646,40 @@ async function fillSolar(){
    return`<div class="erow ${cl}"><div><b>${dfmt(pk,{weekday:'short',day:'numeric',month:'long',year:'numeric'})}</b><small>${SKD[e.kind]||'Sonnenfinsternis'} · ${hh(D(e.partial_begin))}–${hh(D(e.partial_end))} Uhr</small><small class="vv">Bedeckung ${ob} % · Sonne ${nf(e.peak.altitude)}° hoch${notes.length?' · '+notes.join(', '):''}</small><div class="ob"><i style="width:${Math.max(2,ob)}%"></i></div></div><span>${hh(pk)}<small>Maximum</small></span></div>`}).join('');
  }catch(e){if(g!==GEN)return;console.error(e);box.innerHTML=`<p class="sm">Die Sonnenfinsternisse konnten nicht berechnet werden (${esc(e.message)}).</p>`}
 }
+/* Luftdruck */
+function presTrend(d){const a=Math.abs(d),dir=d>0?'steigend':'fallend';return a<1?['gleichbleibend','→']:a<3.6?['langsam '+dir,d>0?'↗':'↘']:a<6?[dir,d>0?'↑':'↓']:['rasch '+dir,d>0?'⇈':'⇊']}
+function presCard(c,h,hi){
+ const np=(v,d=1)=>nf(v,d).replace(/[\s\u00a0\u202f]/g,'');
+ const P=h.pressure_msl,p=c.pressure_msl??P[hi],d3=P[hi]-P[Math.max(0,hi-3)],d24=hi>=24?P[hi]-P[hi-24]:null,f24=P[Math.min(P.length-1,hi+24)]-P[hi],tr=presTrend(d3);
+ const zone=p<980?'Sturm':p<1000?'Regen':p<1020?'Veränderlich':p<1035?'Schön':'Sehr trocken';
+ let fc;if(d3<=-6)fc='Rascher Druckfall: Sturm oder kräftige Niederschläge möglich.';else if(d3<=-1)fc=p<1005?'Fallender Druck bei Tiefdruck: Wetterverschlechterung, Regen oder Schnee wahrscheinlich.':'Fallender Druck: Bewölkung nimmt zu, Wetterumschwung möglich.';else if(d3>=6)fc='Rascher Druckanstieg: Wetterbesserung, aber oft böiger Wind.';else if(d3>=1)fc=p>1015?'Steigender Druck bei Hochdruck: freundliches, ruhiges Wetter.':'Steigender Druck: Wetterbesserung in Sicht.';else fc=p>=1020?'Stabiler Hochdruck: beständiges Wetter, im Winter oft Nebel oder Hochnebel.':p<1005?'Stabil tiefer Druck: unbeständiges Wetter hält an.':'Kaum Veränderung: Wetter bleibt ähnlich.';
+ /* Barometer */
+ const lo=960,hi2=1060,ang=v=>-120+240*(Math.max(lo,Math.min(hi2,v))-lo)/(hi2-lo),pt=(a,r)=>[Math.sin(a*Math.PI/180)*r,-Math.cos(a*Math.PI/180)*r];
+ const arcP=(a0,a1,r)=>{const[x0,y0]=pt(a0,r),[x1,y1]=pt(a1,r);return`M${x0.toFixed(1)},${y0.toFixed(1)}A${r},${r} 0 ${a1-a0>180?1:0} 1 ${x1.toFixed(1)},${y1.toFixed(1)}`};
+ const zones=[[960,980,'#5b3cc4'],[980,1000,'#2f7bff'],[1000,1020,'#9aa8bd'],[1020,1035,'#ffb347'],[1035,1060,'#ff6b2c']];
+ const ticks=[];for(let v=960;v<=1060;v+=10){const[x0,y0]=pt(ang(v),62),[x1,y1]=pt(ang(v),v%20===0?52:56);ticks.push(`<line x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}" stroke="var(--mut)" stroke-width="1.5"/>`);if(v%20===0){const[tx,ty]=pt(ang(v),44);ticks.push(`<text x="${tx.toFixed(1)}" y="${(ty+2.5).toFixed(1)}" text-anchor="middle" font-size="7.5" fill="var(--mut)">${v}</text>`)}}
+ const prev=P[Math.max(0,hi-24)],[nx,ny]=pt(ang(p),58),[px,py]=pt(ang(prev),66);
+ const gauge=`<svg viewBox="-80 -78 160 136" width="100%" style="max-width:300px;display:block;margin:0 auto" role="img" aria-label="Barometer ${np(p,0)} Hektopascal">${zones.map(z=>`<path d="${arcP(ang(z[0]),ang(z[1]),70)}" stroke="${z[2]}" stroke-width="8" fill="none"/>`).join('')}${ticks.join('')}
+  <path d="M${px.toFixed(1)},${py.toFixed(1)} l-4,-7 h8z" transform="rotate(${ang(prev)} ${px.toFixed(1)} ${py.toFixed(1)})" fill="var(--mut)"/>
+  <line x1="0" y1="0" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="var(--hot)" stroke-width="3" stroke-linecap="round"/><circle r="5" fill="var(--hot)"/>
+  <text y="40" text-anchor="middle" font-size="16" font-weight="800" fill="var(--ink)">${np(p)} hPa</text><text y="52" text-anchor="middle" font-size="8.5" font-weight="700" fill="var(--mut)">${zone}</text></svg>`;
+ const s=Math.max(0,hi-24),e=Math.min(P.length,hi+73),W=P.slice(s,e),T=h.time.slice(s,e);
+ const mi=W.indexOf(minv(W.slice(24))),ma=W.indexOf(maxv(W.slice(24)));
+ const tt=i=>{const t=pd(T[i]);return`${WD[t.getDay()]} ${pad(t.getHours())}:00`};
+ const facts=[['Änderung 3 Std.',sg(d3,1)+' hPa',tr[0]],['Änderung 24 Std.',d24!=null?sg(d24,1)+' hPa':'–','seit gestern'],['Erwartet in 24 Std.',np(P[Math.min(P.length-1,hi+24)])+' hPa',sg(f24,1)+' hPa'],['Stationsdruck',np(c.surface_pressure)+' hPa',`auf ${nf(L.el)} m Höhe`],['Tiefster Wert 72 Std.',np(W[mi])+' hPa',tt(mi)],['Höchster Wert 72 Std.',np(W[ma])+' hPa',tt(ma)]];
+ return{html:`<div class="card dt pres"><h3>Luftdruck <span>${tr[1]} ${tr[0]}</span></h3><div class="sunw"><div>${gauge}<p class="pfc">${esc(fc)}</p><p class="sm">Grauer Pfeil: Stand vor 24 Std. · Normaldruck 1013 hPa</p></div><div><div class="pf">${facts.map(f=>`<div><span>${f[0]}</span><b>${f[1]}</b><small>${esc(f[2])}</small></div>`).join('')}</div><div class="chart" id="c-pres" style="margin-top:10px"></div><p class="sm">Letzte 24 und nächste 72 Stunden, auf Meeresniveau umgerechnet.</p></div></div></div>`,
+  draw:()=>chart($('#c-pres'),{n:W.length,h:190,now:hi-s,label:'Luftdruckverlauf',shade:h.is_day?h.is_day.slice(s,e).map(v=>v===0):null,vlines:T.map((t,i)=>t.slice(11,13)==='00'?i:null).filter(v=>v!=null),
+   tick:i=>{const t=pd(T[i]),H=t.getHours();return H===0?{t:`${WD[t.getDay()]} ${t.getDate()}.`,p:1}:H===12?'12':null},tickGap:34,tipTitle:i=>{const t=pd(T[i]);return`${WD[t.getDay()]} ${t.getDate()}.${t.getMonth()+1}. ${pad(t.getHours())}:00`},
+   tipExtra:i=>i>=3?'3-Std.-Tendenz: '+presTrend(W[i]-W[i-3])[0]:'',axes:[{fmt:v=>np(v,0)}],hlines:[{v:1013,label:'1013',color:'rgba(130,150,180,.8)'}],
+   series:[{type:'area',y:W,color:'#7b61ff',op:.12,noTip:1},{y:W,color:'#7b61ff',w:2.5,name:'Luftdruck',fmt:v=>np(v)+' hPa'}]})};
+}
 /* Detailkarten */
 function renderDetails(){
  const c=F.current,h=F.hourly,d=F.daily,hi=F.hi,ti=F.ti,H=k=>h[k]?.[hi];
  const cards=[];
  const ws=c.wind_speed_10m,wd=c.wind_direction_10m,b=bft(ws);
  cards.push(`<div class="card dt"><h3>Wind <span>${b} Bft</span></h3><div class="flex"><svg viewBox="-50 -50 100 100" width="92" height="92" aria-hidden="true"><circle r="44" fill="none" stroke="var(--line)" stroke-width="2"/>${['N','O','S','W'].map((t,i)=>`<text x="${[0,36,0,-36][i]}" y="${[-32,4,40,4][i]}" text-anchor="middle" class="tk tb">${t}</text>`).join('')}<g transform="rotate(${((wd??0)+180)%360})"><path d="M0,-30 L8,-12 L2,-14 L2,24 L-2,24 L-2,-14 L-8,-12Z" fill="var(--acc)"/></g></svg><div><div class="v">${nf(ws)} <small>km/h</small></div><p>aus ${esc(DIRL[dirn(wd)]||'–')} (${nf(wd)}°)<br>Böen ${nf(c.wind_gusts_10m)} km/h · ${BFT[b]}</p></div></div></div>`);
- const tr=h.pressure_msl[hi]-h.pressure_msl[Math.max(0,hi-3)];
- cards.push(`<div class="card dt"><h3>Luftdruck <span>${tr>.6?'steigend ↑':tr<-.6?'fallend ↓':'gleichbleibend →'}</span></h3><div class="v">${nf(c.pressure_msl)} <small>hPa</small></div><p>${sg(tr,1)} hPa in 3 Std. · Stationsdruck ${nf(c.surface_pressure)} hPa</p>${spark(h.pressure_msl.slice(Math.max(0,hi-24),hi+48),'#7b61ff')}<p class="sm">letzte 24 bis nächste 48 Std.</p></div>`);
+ const PR=presCard(c,h,hi);cards.push(PR.html);
  const dp=H('dew_point_2m'),cf=dp==null?'':dp<10?'trocken, angenehm':dp<16?'angenehm':dp<18?'etwas schwül':dp<21?'schwül':'drückend schwül';
  cards.push(`<div class="card dt"><h3>Feuchte</h3><div class="v">${nf(c.relative_humidity_2m)} <small>%</small></div><p>Taupunkt ${tf(dp,1)} · ${cf}</p><div class="mb"><span style="width:${c.relative_humidity_2m}%;background:#2bb3a3"></span></div></div>`);
  const ux=H('uv_index'),um=d.uv_index_max?.[ti];
@@ -669,6 +697,7 @@ function renderDetails(){
   cards.splice(1,0,`<div class="card dt"><h3>Gefühlte Temperatur</h3><div class="v">${tf(ap,1)}</div><p><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${st[2]};margin-right:6px"></span><b style="color:var(--ink)">${st[1]}</b><br>Windchill ${wc!=null?tf(wc,1):'– (erst unter 10° mit Wind)'} · Hitzeindex ${hx!=null?tf(hx,1):'– (erst ab 27° und schwül)'}</p><div class="chart" id="c-feel" style="margin-top:6px"></div><p class="sm">nächste 48 Std.: Temperatur, gefühlt, Windchill</p></div>`)}
  $('#det').innerHTML=cards.join('');
  fillSolar();
+ try{PR.draw()}catch(e){console.error(e)}
  {const s0=hi,e=Math.min(h.time.length,hi+48),TT=h.time.slice(s0,e),T=h.temperature_2m.slice(s0,e),AP=h.apparent_temperature.slice(s0,e),WC=T.map((t,k)=>wchill(t,h.wind_speed_10m[s0+k])),HX=T.map((t,k)=>hindex(t,h.relative_humidity_2m[s0+k]));const deg=v=>nf(v,1)+'°';
   chart($('#c-feel'),{n:TT.length,h:130,pl:30,label:'Gefühlte Temperatur',axes:[{ticks:3,fmt:v=>nf(v)+'°'}],tick:i=>{const H=+TT[i].slice(11,13);return H===0?{t:WD[pd(TT[i]).getDay()],p:1}:H===12?'12':null},tickGap:28,tipTitle:i=>{const t=pd(TT[i]);return`${WD[t.getDay()]} ${pad(t.getHours())}:00 · ${stress(AP[i])[1]}`},
    series:[{y:T,color:'#ff6b2c',w:1.5,name:'Temperatur',fmt:deg},{y:AP,color:'#a35cff',w:2.5,name:'Gefühlt',fmt:deg},{y:WC,color:'#2f7bff',w:1.5,dash:'4 3',name:'Windchill',fmt:deg},{y:HX,color:'#c2185b',w:1.5,dash:'4 3',name:'Hitzeindex',fmt:deg}]})}
