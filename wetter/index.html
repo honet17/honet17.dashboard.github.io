@@ -103,7 +103,7 @@ nav button{flex:none;font:inherit;font-size:13px;font-weight:700;border:0;backgr
  </div></div>
 </header>
 <div class="sheet" id="sheet" hidden><div role="dialog" aria-label="Ort wählen"><h3>Ort wählen</h3><div id="locs"></div><h3>Webcams: Windy-Schlüssel</h3><form class="keyrow" id="keyf"><input id="keyi" type="password" autocomplete="off" placeholder="API-Schlüssel einfügen" aria-label="Windy-Webcam-Schlüssel"><button type="submit">Speichern</button></form></div></div>
-<nav><div class="scroll"><a href="#radar">Radar</a><a href="#jetzt">Jetzt</a><a href="#stunden">Stunden</a><a href="#tage">16 Tage</a><a href="#schnee">Schnee</a><a href="#modelle">Modelle</a><a href="#luft">Luft &amp; Pollen</a><a href="#webcams">Webcams</a><a href="#rueckblick">Rückblick</a><span class="st" id="st2"></span><button id="rf" type="button">Aktualisieren</button></div></nav>
+<nav><div class="scroll"><a href="#radar">Radar</a><a href="#jetzt">Jetzt</a><a href="#stunden">Stunden</a><a href="#tage">16 Tage</a><a href="#schnee">Schnee</a><a href="#wasser">Wasser</a><a href="#modelle">Modelle</a><a href="#luft">Luft &amp; Pollen</a><a href="#webcams">Webcams</a><a href="#rueckblick">Rückblick</a><span class="st" id="st2"></span><button id="rf" type="button">Aktualisieren</button></div></nav>
 <div class="wrap" id="errs"></div>
 
 <style>
@@ -206,6 +206,13 @@ nav button{flex:none;font:inherit;font-size:13px;font-weight:700;border:0;backgr
  <div id="ski" hidden><h2 style="margin-top:28px">Skigebiete</h2><p class="lead">Webcams und Schneeprognose am Berg für Filzmoos, Flachau, Schladming und Saalbach.</p><div id="ski-b"><p class="sm mut">Wird geladen …</p></div></div>
 </div></section>
 
+<section id="wasser"><div class="wrap">
+ <h2>Wassertemperatur</h2>
+ <p class="lead" id="wa-l">Meerestemperatur und Wellen an der Küste, Seen und Flüsse im Binnenland.</p>
+ <div id="wa-b"></div>
+</div></section>
+<style>.wl{margin:8px 0 0;padding-left:20px}.wl li{margin:6px 0}.wl a{color:var(--ink);font-weight:700}</style>
+
 <section id="modelle"><div class="wrap">
  <h2>Wie sicher ist die Prognose?</h2>
  <p class="lead">Fünf Wettermodelle im Vergleich und das ECMWF-Ensemble mit 51 Läufen. Liegen die Linien eng beisammen, ist die Vorhersage verlässlich; laufen sie auseinander, ist die Entwicklung offen.</p>
@@ -307,7 +314,7 @@ footer a{color:inherit}
 
 <script>
 {
-const LOCS=[{id:'pk',name:'Prambachkirchen',land:'Österreich',lat:48.3196,lon:13.9036,el:367,tz:'Europe/Vienna',warn:1,snowSt:1,claef:1},{id:'li',name:'Linz',land:'Österreich',lat:48.3069,lon:14.2858,el:266,tz:'Europe/Vienna',warn:1,snowSt:1,claef:1},{id:'pa',name:'Passau',land:'Deutschland',lat:48.5667,lon:13.4319,el:300,tz:'Europe/Berlin',snowSt:1,claef:1},{id:'cp',name:'Červar-Porat',land:'Kroatien',lat:45.2717,lon:13.6025,el:10,tz:'Europe/Zagreb'},{id:'ij',name:'IJmuiden',land:'Niederlande',lat:52.4583,lon:4.6111,el:5,tz:'Europe/Amsterdam'}];
+const LOCS=[{id:'pk',name:'Prambachkirchen',land:'Österreich',lat:48.3196,lon:13.9036,el:367,tz:'Europe/Vienna',warn:1,snowSt:1,claef:1,lakes:[['Oberösterreich: Seen und Flüsse (Hydrographischer Dienst OÖ, Menü Wassertemperatur)','https://hydro.ooe.gv.at/'],['Badeseen und Freibäder in Oberösterreich','https://www.oberoesterreich.at/aktivitaeten/sommer/wassersport/wasser-temperaturen.html']]},{id:'li',name:'Linz',land:'Österreich',lat:48.3069,lon:14.2858,el:266,tz:'Europe/Vienna',warn:1,snowSt:1,claef:1,lakes:[['Donau und Seen in Oberösterreich (Hydrographischer Dienst OÖ, Menü Wassertemperatur)','https://hydro.ooe.gv.at/'],['Badeseen und Freibäder in Oberösterreich','https://www.oberoesterreich.at/aktivitaeten/sommer/wassersport/wasser-temperaturen.html']]},{id:'pa',name:'Passau',land:'Deutschland',lat:48.5667,lon:13.4319,el:300,tz:'Europe/Berlin',snowSt:1,claef:1,lakes:[['Donau, Inn und Ilz: Wassertemperaturen (Gewässerkundlicher Dienst Bayern)','https://www.gkd.bayern.de/de/fluesse/wassertemperatur'],['Inn bei Schärding (Hydrographischer Dienst OÖ)','https://hydro.ooe.gv.at/']]},{id:'cp',name:'Červar-Porat',land:'Kroatien',lat:45.2717,lon:13.6025,el:10,tz:'Europe/Zagreb',sea:[45.27,13.55],seaName:'Adria vor Červar-Porat'},{id:'ij',name:'IJmuiden',land:'Niederlande',lat:52.4583,lon:4.6111,el:5,tz:'Europe/Amsterdam',sea:[52.47,4.5],seaName:'Nordsee vor IJmuiden'}];
 let L=LOCS[0];try{L=LOCS.find(x=>x.id===localStorage.getItem('pk-loc'))||L}catch(e){}
 let GEN=0;
 const $=s=>document.querySelector(s);
@@ -476,7 +483,7 @@ async function loadForecast(){
   catch(e){F=await getJSON(API+Q({elevation:L.el,past_days:10,forecast_days:16,current:CV,hourly:HV0,daily:DV0}))}
   const ct=F.current.time;F.today=ct.slice(0,10);F.hi=Math.max(0,F.hourly.time.indexOf(ct.slice(0,13)+':00'));F.ti=Math.max(0,F.daily.time.indexOf(F.today));
   loadedAt=new Date();setErr('Vorhersage','');
-  for(const f of [renderHero,renderDetails,renderHourly,renderDays,renderSnowFc,renderClaef,renderSnowEns])try{f()}catch(e){console.error(e)}
+  for(const f of [renderHero,renderDetails,renderHourly,renderDays,renderSnowFc,renderClaef,renderSnowEns,renderWater])try{f()}catch(e){console.error(e)}
  }catch(e){if(e.message==='stale')return;console.error(e);setErr('Vorhersage','Daten konnten nicht geladen werden ('+e.message+'). Bitte Internetverbindung prüfen.');$('#n-c').textContent='Keine Verbindung zum Wetterdienst'}
 }
 async function loadModels(){
@@ -909,6 +916,29 @@ async function loadSki(){
 }
 $('#ski').addEventListener('click',e=>{const b=e.target.closest('button[data-pl]');if(!b)return;const ph=b.closest('.cam').querySelector('.ph');ph.outerHTML=`<div class="ph"><iframe src="${esc(b.dataset.pl)}" title="Zeitraffer" allow="fullscreen" loading="lazy"></iframe></div>`;b.remove()});
 
+/* Wassertemperaturen */
+let WM=null;
+async function loadWater(){
+ const box=$('#wa-b'),g=GEN;WM=null;
+ if(!L.sea){box.innerHTML=`<div class="card"><h3>Seen und Flüsse in der Nähe</h3><p class="mut">Für Seen und Flüsse habe ich keinen Datendienst gefunden, den die App direkt abrufen kann. Die gemessenen Wassertemperaturen der Behörden findest du hier:</p><ul class="wl">${(L.lakes||[]).map(x=>`<li><a href="${esc(x[1])}" target="_blank" rel="noopener">${esc(x[0])}</a></li>`).join('')}</ul></div>`;return}
+ box.innerHTML='<p class="sm mut">Meeresdaten werden geladen …</p>';
+ try{const j=await getJSON('https://marine-api.open-meteo.com/v1/marine?'+new URLSearchParams({latitude:L.sea[0],longitude:L.sea[1],timezone:L.tz,past_days:7,forecast_days:7,current:'sea_surface_temperature,wave_height,wave_direction,wave_period',hourly:'sea_surface_temperature,wave_height,wave_period,wave_direction,swell_wave_height,wind_wave_height'}));
+  if(g!==GEN)return;WM=j;renderWater()}catch(e){if(e.message==='stale')return;console.error(e);box.innerHTML=`<p class="mut">Meeresdaten konnten nicht geladen werden (${esc(e.message)}).</p>`}
+}
+function renderWater(){
+ if(!WM)return;const c=WM.current||{},h=WM.hourly,T=h.time,now=(c.time||'').slice(0,13)+':00';let hi=T.indexOf(now);if(hi<0)hi=Math.max(0,T.findIndex(t=>t>=now));
+ const sst=c.sea_surface_temperature??h.sea_surface_temperature[hi],air=F?F.current.temperature_2m:null,d7=sst!=null&&h.sea_surface_temperature[hi-168]!=null?sst-h.sea_surface_temperature[hi-168]:null;
+ const wh=c.wave_height??h.wave_height[hi],wd=c.wave_direction??h.wave_direction[hi],wp=c.wave_period??h.wave_period[hi];
+ const feel=sst==null?'':sst<12?'sehr kalt, nur mit Neoprenanzug':sst<17?'kalt, kurzes Bad für Abgehärtete':sst<20?'erfrischend':sst<24?'angenehm zum Baden':'warm';
+ const sea=wh==null?'':wh<.1?'spiegelglatt':wh<.5?'ruhig':wh<1.25?'leicht bewegt':wh<2.5?'mäßig bewegt':wh<4?'grob':'sehr grob';
+ $('#wa-b').innerHTML=`<div class="two"><div class="card"><h3>Meerestemperatur · ${esc(L.seaName)}</h3><div class="snow-now"><b style="color:#1c8ef2">${tf(sst,1)}</b><span class="mut">${esc(feel)}</span></div><div class="pf" style="margin-top:10px"><div><span>Änderung 7 Tage</span><b>${d7!=null?sg(d7,1)+'°':'–'}</b></div><div><span>Luft jetzt</span><b>${tf(air,1)}</b></div><div><span>Wellenhöhe</span><b>${nf(wh,1)} m</b><small>${sea}</small></div><div><span>Wellen</span><b>${nf(wp,0)} s</b><small>aus ${esc(DIRL[dirn(wd)]||'–')}</small></div></div><div class="chart" id="c-sst" style="margin-top:10px"></div><p class="sm">Letzte 7 und nächste 7 Tage, Meeresoberfläche vor der Küste.</p></div>
+  <div class="card"><h3>Wellen</h3><div class="lg"><span><i style="background:#1c8ef2"></i>Wellenhöhe gesamt</span><span><i style="background:#0b4f9c"></i>Dünung</span><span><i style="background:#7fb6ff"></i>Windsee</span></div><div class="chart" id="c-wav"></div></div></div>`;
+ const s=Math.max(0,hi-168),TT=T.slice(s),n=TT.length,S=k=>(h[k]||[]).slice(s);
+ const base={n,now:hi-s,vlines:TT.map((t,i)=>t.slice(11,13)==='00'?i:null).filter(v=>v!=null),tick:i=>{const t=pd(TT[i]);return t.getHours()===0&&t.getDay()%2===0?`${WD[t.getDay()]} ${t.getDate()}.`:null},tickGap:44,tipTitle:i=>{const t=pd(TT[i]);return`${WD[t.getDay()]} ${t.getDate()}.${t.getMonth()+1}. ${pad(t.getHours())}:00`}};
+ chart($('#c-sst'),{...base,h:170,label:'Meerestemperatur',axes:[{fmt:v=>nf(v,v%1?1:0)+'°',ticks:3}],series:[{y:S('sea_surface_temperature'),color:'#1c8ef2',w:2.5,name:'Wasser',fmt:v=>nf(v,1)+'°'}]});
+ chart($('#c-wav'),{...base,h:220,label:'Wellen',arrows:S('wave_direction'),axes:[{min:0,atLeast:1,fmt:v=>nf(v,v%1?1:0)}],series:[{type:'area',y:S('wave_height'),color:'#1c8ef2',op:.18,noTip:1},{y:S('swell_wave_height'),color:'#0b4f9c',w:1.5,name:'Dünung',fmt:v=>nf(v,1)+' m'},{y:S('wind_wave_height'),color:'#7fb6ff',w:1.5,dash:'4 3',name:'Windsee',fmt:v=>nf(v,1)+' m'},{y:S('wave_height'),color:'#1c8ef2',w:2.5,name:'Wellenhöhe',fmt:v=>nf(v,1)+' m'}],tipExtra:i=>{const p=S('wave_period')[i];return p!=null?'Periode '+nf(p)+' s':''}});
+}
+
 /* Klimaarchiv */
 async function loadArchive(){
  const pe=$('#arch-p');
@@ -1073,7 +1103,7 @@ function renderYear(y){
 /* Steuerung */
 for(const b of document.querySelectorAll('.seg button'))b.addEventListener('click',()=>{RANGE=+b.dataset.r;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));try{localStorage.setItem('pk-range',RANGE)}catch(e){}if(F)renderHourly()});
 try{const r=+localStorage.getItem('pk-range');if([12,48,168,999].includes(r)){RANGE=r;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.r===r))}}catch(e){}
-function refresh(){loadForecast();loadModels();loadEns();loadAir();loadWarn();loadSnow();loadClaef();loadCams();loadSki()}
+function refresh(){loadForecast();loadModels();loadEns();loadAir();loadWarn();loadSnow();loadClaef();loadCams();loadSki();loadWater()}
 function radarSrc(){return'https://embed.windy.com/embed2.html?'+new URLSearchParams({lat:L.lat.toFixed(3),lon:L.lon.toFixed(3),detailLat:L.lat.toFixed(3),detailLon:L.lon.toFixed(3),width:650,height:450,zoom:8,level:'surface',overlay:'radar',product:'radar',menu:'',message:'true',marker:'true',calendar:'now',pressure:'',type:'map',location:'coordinates',detail:'',metricWind:'km/h',metricTemp:'°C',radarRange:'-1'}).toString()}
 function showLoc(){const rf=$('#radar-f'),rs=radarSrc();if(rf.getAttribute('src')!==rs)rf.setAttribute('src',rs);$('#radar-l').href=`https://www.windy.com/-Wetterradar-radar?radar,${L.lat.toFixed(3)},${L.lon.toFixed(3)},8`;document.querySelectorAll('.lnm').forEach(e=>e.textContent=L.name);document.querySelectorAll('.lel').forEach(e=>e.textContent=nf(L.el));document.title='Wetter '+L.name;
  $('#locs').innerHTML=LOCS.map(x=>`<button type="button" data-id="${x.id}" aria-current="${x===L}"><span>${esc(x.name)}<small>${esc(x.land)} · ${nf(x.el)} m</small></span></button>`).join('')}
@@ -1081,19 +1111,19 @@ function setLoc(id){const n=LOCS.find(x=>x.id===id);closeSheet();if(!n||n===L)re
  F=A=M=E=AQ=null;for(const k in errs)delete errs[k];setErr('','');$('#warn').innerHTML='';$('#nc').hidden=true;$('#strip').innerHTML='';$('#det').innerHTML='';$('#days').innerHTML='';
  ['#c-t','#c-c','#c-w','#c-p','#c-mod','#c-modp','#c-ens','#c-ensp','#c-aq'].forEach(s=>{$(s).innerHTML=''});$('#aq').innerHTML='';$('#pol').innerHTML='';
  $('#arch').hidden=true;$('#arch-p').hidden=false;$('#arch-p').textContent='Klimadaten werden geladen …';$('#dsel').value='';$('#n-t').textContent='–°';$('#n-c').textContent='Wetterdaten werden geladen';$('#n-f').textContent='';$('#n-s').textContent='';$('#n-ic').innerHTML='';
- showLoc();window.scrollTo(0,0);$('#sn-st').innerHTML='<h3>Gemessene Schneehöhe</h3><p class="mut sm">Messdaten werden geladen …</p>';$('#c-sn').innerHTML='';$('#sn-sum').textContent='';$('#sn-cl').hidden=true;$('#sn-en').hidden=true;loadForecast().then(()=>loadArchive());loadModels();loadEns();loadAir();loadWarn();loadSnow();loadClaef();loadCams();loadSki()}
+ showLoc();window.scrollTo(0,0);$('#sn-st').innerHTML='<h3>Gemessene Schneehöhe</h3><p class="mut sm">Messdaten werden geladen …</p>';$('#c-sn').innerHTML='';$('#sn-sum').textContent='';$('#sn-cl').hidden=true;$('#sn-en').hidden=true;loadForecast().then(()=>loadArchive());loadModels();loadEns();loadAir();loadWarn();loadSnow();loadClaef();loadCams();loadSki();loadWater()}
 const sheet=$('#sheet');let lastFocus=null;
 function closeSheet(){sheet.hidden=true;if(lastFocus)lastFocus.focus()}
 $('#gear').addEventListener('click',()=>{lastFocus=$('#gear');sheet.hidden=false;const c=sheet.querySelector('[aria-current=true]');(c||sheet.querySelector('button')).focus()});
 sheet.addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(b)setLoc(b.dataset.id);else if(e.target===sheet)closeSheet()});
 try{$('#keyi').value=localStorage.getItem('pk-wkey')||''}catch(e){}
-$('#keyf').addEventListener('submit',e=>{e.preventDefault();try{localStorage.setItem('pk-wkey',$('#keyi').value.trim())}catch(x){}closeSheet();loadCams();loadSki()});
+$('#keyf').addEventListener('submit',e=>{e.preventDefault();try{localStorage.setItem('pk-wkey',$('#keyi').value.trim())}catch(x){}closeSheet();loadCams();loadSki();loadWater()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sheet.hidden)closeSheet()});
 showLoc();
 $('#rf').addEventListener('click',refresh);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&loadedAt&&Date.now()-loadedAt>5*60e3)refresh()});
 setInterval(()=>{if(!document.hidden)refresh()},10*60e3);
-loadForecast().then(()=>loadArchive());loadModels();loadEns();loadAir();loadWarn();loadSnow();loadClaef();loadCams();loadSki();
+loadForecast().then(()=>loadArchive());loadModels();loadEns();loadAir();loadWarn();loadSnow();loadClaef();loadCams();loadSki();loadWater();
 }
 </script>
 </body>
