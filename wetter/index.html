@@ -47,9 +47,10 @@ select,input[type=date]{font:inherit;font-size:16px;padding:8px 12px;min-height:
 </style>
 </head>
 <body>
+<nav class="topb" id="topb"><div class="tbi"><button type="button" class="tl" id="tl"><span class="lnm">Prambachkirchen</span><small id="st2"></small></button><button id="rf" type="button" class="gl2" aria-label="Aktualisieren"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4.5h-4.5"/></svg></button><button id="gear" class="gl2" type="button" aria-label="Ort wählen" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.8 7.8 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.5 7.5 0 0 0-1.7-1L14.9 3h-4l-.4 2.9a7.5 7.5 0 0 0-1.7 1l-2.5-1-2 3.5L6.4 11a7.8 7.8 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.5 7.5 0 0 0 1.7 1l.4 2.9h4l.4-2.9a7.5 7.5 0 0 0 1.7-1l2.5 1 2-3.5zM12.9 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-.9 0)"/></svg></button></div></nav>
 
 <style>
-.hero{color:var(--ink);background:var(--bg);padding:calc(env(safe-area-inset-top) + 16px) 0 20px}
+.hero{color:var(--ink);background:var(--bg);padding:14px 0 20px}
 .hero .wrap>.box{background:var(--card);border-radius:22px;padding:18px 18px 16px;border-top:5px solid var(--hot)}
 .loc{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;font-weight:800;font-size:17px}
 .loc small{display:block;font-weight:600;color:var(--mut);font-size:13px}
@@ -89,9 +90,38 @@ nav a:hover{background:var(--card)}
 nav .st{margin-left:auto;flex:none;align-self:center;font-size:12px;color:var(--mut);padding:0 6px}
 nav button{flex:none;font:inherit;font-size:13px;font-weight:700;border:0;background:var(--card);color:var(--ink);border-radius:10px;padding:0 12px;min-height:40px;cursor:pointer}
 </style>
-<header class="hero" id="hero">
+<style>
+.topb{position:sticky;top:0;z-index:30;padding:calc(env(safe-area-inset-top) + 6px) 12px 6px;background:color-mix(in srgb,var(--bg) 62%,transparent);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.tbi{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:8px}
+.tl{flex:1;min-width:0;text-align:left;border:0;background:none;color:var(--ink);font:inherit;font-weight:800;font-size:17px;padding:4px 2px;cursor:pointer}.tl small{display:block;font-size:12px;font-weight:600;color:var(--mut)}
+.gl2,#gear{flex:none;width:42px;height:42px;margin:0;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(255,255,255,.55);background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,.35));color:var(--ink);box-shadow:0 4px 14px rgba(20,40,80,.12),inset 0 1px 0 rgba(255,255,255,.9);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);cursor:pointer}
+.tabp.off{display:none!important}
+body{padding-bottom:calc(env(safe-area-inset-bottom) + 96px)}
+.hero{padding-top:12px}
+.tabbar{position:fixed;z-index:45;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 10px);width:min(460px,calc(100% - 20px));display:flex;gap:2px;padding:5px;border-radius:999px;
+ background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,255,255,.38));-webkit-backdrop-filter:blur(24px) saturate(190%);backdrop-filter:blur(24px) saturate(190%);
+ border:1px solid rgba(255,255,255,.7);box-shadow:0 12px 34px rgba(15,30,60,.22),0 2px 6px rgba(15,30,60,.08),inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.35)}
+.tabbar::before{content:"";position:absolute;inset:1px 12% auto;height:45%;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0));pointer-events:none}
+.tabbar button,.morem button{font:inherit;border:0;background:none;color:color-mix(in srgb,var(--ink) 72%,transparent);cursor:pointer}
+.tabbar button{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 0 5px;border-radius:999px;font-size:10.5px;font-weight:700;min-height:52px;transition:background .25s,color .25s}
+.tabbar button[aria-selected=true]{color:var(--hot);background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,.55));box-shadow:0 2px 10px rgba(15,30,60,.12),inset 0 1px 0 #fff,inset 0 0 0 1px rgba(255,255,255,.6)}
+.tabbar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;padding:0 2px}
+.morem{position:fixed;z-index:46;right:max(10px,calc(50% - 230px));bottom:calc(env(safe-area-inset-bottom) + 82px);width:220px;padding:6px;border-radius:24px;
+ background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,.5));-webkit-backdrop-filter:blur(24px) saturate(190%);backdrop-filter:blur(24px) saturate(190%);border:1px solid rgba(255,255,255,.75);box-shadow:0 16px 40px rgba(15,30,60,.25),inset 0 1px 0 #fff}
+.morem[hidden]{display:none}.morem button[hidden]{display:none}
+.morem button{display:flex;align-items:center;gap:12px;width:100%;padding:11px 12px;border-radius:16px;font-size:15px;font-weight:700;text-align:left;min-height:46px}
+.morem button[aria-current=true]{color:var(--hot);background:rgba(255,255,255,.7)}
+@media (prefers-color-scheme:dark){
+ .tabbar{background:linear-gradient(180deg,rgba(60,70,90,.55),rgba(25,30,42,.55));border-color:rgba(255,255,255,.14);box-shadow:0 12px 34px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.18)}
+ .tabbar::before{background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,0))}
+ .tabbar button[aria-selected=true]{background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.08));box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+ .morem{background:linear-gradient(180deg,rgba(55,65,85,.75),rgba(25,30,42,.7));border-color:rgba(255,255,255,.14)}.morem button[aria-current=true]{background:rgba(255,255,255,.12)}
+ .gl2,#gear{background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.06));border-color:rgba(255,255,255,.15)}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.tabbar,.morem{background:var(--card)}}
+</style>
+<header class="hero tabp" id="hero">
  <div class="wrap"><div class="box">
-  <div class="loc"><span><span class="lnm">Prambachkirchen</span> · <span class="lel">367</span> m<small id="stamp">Lade Daten …</small></span><button id="gear" type="button" aria-label="Ort wählen" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.8 7.8 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.5 7.5 0 0 0-1.7-1L14.9 3h-4l-.4 2.9a7.5 7.5 0 0 0-1.7 1l-2.5-1-2 3.5L6.4 11a7.8 7.8 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.5 7.5 0 0 0 1.7 1l.4 2.9h4l.4-2.9a7.5 7.5 0 0 0 1.7-1l2.5 1 2-3.5zM12.9 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-.9 0)"/></svg></button></div>
+  <div class="loc"><span><span class="lnm">Prambachkirchen</span> · <span class="lel">367</span> m<small id="stamp">Lade Daten …</small></span></div>
   <div class="top">
    <div><div class="big" id="n-t">–°</div><div class="cond" id="n-c">Wetterdaten werden geladen</div><p class="sub" id="n-f"></p></div>
    <div id="n-ic"></div>
@@ -103,7 +133,6 @@ nav button{flex:none;font:inherit;font-size:13px;font-weight:700;border:0;backgr
  </div></div>
 </header>
 <div class="sheet" id="sheet" hidden><div role="dialog" aria-label="Ort wählen"><h3>Ort wählen</h3><div id="locs"></div><h3>Webcams: Windy-Schlüssel</h3><form class="keyrow" id="keyf"><input id="keyi" type="password" autocomplete="off" placeholder="API-Schlüssel einfügen" aria-label="Windy-Webcam-Schlüssel"><button type="submit">Speichern</button></form></div></div>
-<nav><div class="scroll"><a href="#radar">Radar</a><a href="#jetzt">Jetzt</a><a href="#stunden">Stunden</a><a href="#tage">16 Tage</a><a href="#schnee" id="nav-sn">Schnee</a><a href="#modelle">Modelle</a><a href="#luft">Luft &amp; Pollen</a><a href="#webcams">Webcams</a><a href="#rueckblick">Rückblick</a><a href="#wasser">Wasser</a><span class="st" id="st2"></span><button id="rf" type="button">Aktualisieren</button></div></nav>
 <div class="wrap" id="errs"></div>
 
 <style>
@@ -140,20 +169,20 @@ nav button{flex:none;font:inherit;font-size:13px;font-weight:700;border:0;backgr
 .radar{position:relative;border-radius:18px;overflow:hidden;background:var(--card);height:clamp(380px,62vh,560px)}
 .radar iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 </style>
-<section id="radar"><div class="wrap">
+<section id="radar" class="tabp"><div class="wrap">
  <h2>Regenradar</h2>
  <p class="lead">Niederschlagsradar mit Blitzen der letzten Stunden für <span class="lnm">Prambachkirchen</span>. Die Wiedergabetaste unten startet den Radarfilm; zoomen und verschieben geht mit zwei Fingern.</p>
  <div class="radar"><iframe id="radar-f" title="Regenradar" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="fullscreen"></iframe></div>
  <p class="sm mut">Radar: <a id="radar-l" href="https://www.windy.com/" style="color:inherit">Windy.com</a> (Wetterradar-Verbund und Blitzortung.org)</p>
 </div></section>
 
-<section id="jetzt"><div class="wrap">
+<section id="jetzt" class="tabp"><div class="wrap">
  <h2>Jetzt im Detail</h2>
  <p class="lead">Aktuelle Werte für <span class="lnm">Prambachkirchen</span> aus dem hochauflösenden Modellmix (ICON-D2, ICON-EU, ECMWF u. a.), auf die Ortshöhe von <span class="lel">367</span> m umgerechnet.</p>
  <div class="grid" id="det"></div>
 </div></section>
 
-<section id="stunden"><div class="wrap">
+<section id="stunden" class="tabp"><div class="wrap">
  <h2>Stunde für Stunde</h2>
  <p class="lead">Fingertippen oder mit der Maus über die Grafik fahren zeigt die genauen Werte. Grau hinterlegt ist die Nacht.</p>
  <div class="seg" role="group" aria-label="Zeitraum"><button data-r="12" aria-pressed="false">12 Std.</button><button data-r="48" aria-pressed="true">48 Std.</button><button data-r="168" aria-pressed="false">7 Tage</button><button data-r="999" aria-pressed="false">16 Tage</button></div>
@@ -181,7 +210,7 @@ nav button{flex:none;font:inherit;font-size:13px;font-weight:700;border:0;backgr
 .dx div span{display:block;color:var(--mut);font-size:12px}
 @media(max-width:520px){.days summary{grid-template-columns:3.1em 34px 3.2em 2.1em minmax(30px,1fr) 2.1em;gap:6px;padding:8px 10px}.days .an{display:none}.days .ic{width:34px;height:34px}}
 </style>
-<section id="tage"><div class="wrap">
+<section id="tage" class="tabp"><div class="wrap">
  <h2>16-Tage-Vorhersage</h2>
  <p class="lead">Balken zeigen die Spanne von Tiefst- bis Höchstwert. Die Kennzahl rechts vergleicht das Tagesmaximum mit dem Mittel 1991–2020 für dieses Datum. Antippen öffnet alle Details des Tages.</p>
  <div class="days" id="days"></div>
@@ -194,7 +223,7 @@ nav button{flex:none;font:inherit;font-size:13px;font-weight:700;border:0;backgr
 .sl span:nth-child(3n+2),.sl span:nth-child(3n){text-align:right;white-space:nowrap}
 .sl .h{color:var(--mut);font-size:12px;font-weight:700}
 </style>
-<section id="schnee"><div class="wrap">
+<section id="schnee" class="tabp"><div class="wrap">
  <h2>Schnee</h2>
  <p class="lead" id="sn-lead">Gemessene Schneehöhen der nächsten Wetterstationen und erwarteter Neuschnee für <span class="lnm">Prambachkirchen</span>.</p>
  <div class="two">
@@ -207,7 +236,7 @@ nav button{flex:none;font:inherit;font-size:13px;font-weight:700;border:0;backgr
 </div></section>
 
 
-<section id="modelle"><div class="wrap">
+<section id="modelle" class="tabp"><div class="wrap">
  <h2>Wie sicher ist die Prognose?</h2>
  <p class="lead">Fünf Wettermodelle im Vergleich und das ECMWF-Ensemble mit 51 Läufen. Liegen die Linien eng beisammen, ist die Vorhersage verlässlich; laufen sie auseinander, ist die Entwicklung offen.</p>
  <div class="two">
@@ -223,7 +252,7 @@ nav button{flex:none;font:inherit;font-size:13px;font-weight:700;border:0;backgr
 .aqn{width:92px;height:92px;border-radius:50%;display:grid;place-items:center;font-size:34px;font-weight:800;color:#0d1520;flex:none}
 .pol{display:grid;grid-template-columns:4.6em minmax(40px,1fr) 8.2em;gap:8px 10px;align-items:center;font-size:14px}
 </style>
-<section id="luft"><div class="wrap">
+<section id="luft" class="tabp"><div class="wrap">
  <h2>Luftqualität &amp; Pollen</h2>
  <p class="lead">Europäischer Luftqualitätsindex, Feinstaub und Pollenflug aus dem Copernicus-Atmosphärendienst (CAMS), Vorhersage für 4 Tage.</p>
  <div class="two">
@@ -245,7 +274,7 @@ nav button{flex:none;font:inherit;font-size:13px;font-weight:700;border:0;backgr
 .keyrow button{background:var(--hot);color:#fff}
 .skr{margin:0 0 22px}.skr .cams{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:min(80%,300px);overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.skr .cam{scroll-snap-align:start}.skr h3{font-size:20px;margin:0 0 2px}.skr p{margin:0 0 10px}
 </style>
-<section id="webcams"><div class="wrap">
+<section id="webcams" class="tabp"><div class="wrap">
  <h2>Webcams</h2>
  <p class="lead">Aktuelle Bilder der Webcams im Umkreis von <span class="lnm">Prambachkirchen</span>, nach Entfernung sortiert. Antippen öffnet die Webcam bei Windy, „Zeitraffer“ spielt den heutigen Tag ab.</p>
  <div id="cams" class="cams"></div>
@@ -270,7 +299,7 @@ td.n{font-weight:800;white-space:nowrap}
 .dctl{display:flex;gap:8px;align-items:center}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}}
 </style>
-<section id="rueckblick"><div class="wrap">
+<section id="rueckblick" class="tabp"><div class="wrap">
  <h2 id="rb-h">Wetterrückblick seit 1940</h2>
  <p class="lead">Tageswerte für <span class="lnm">Prambachkirchen</span> aus der ERA5-Reanalyse des europäischen Copernicus-Klimadienstes (ca. 9–25 km Raster), ergänzt um die letzten Tage aus den Modellanalysen. Vergleichsbasis ist das Klimamittel 1991–2020.</p>
  <div id="arch-p" class="prog">Klimadaten werden geladen …</div>
@@ -297,7 +326,7 @@ td.n{font-weight:800;white-space:nowrap}
  </div>
 </div></section>
 
-<section id="wasser"><div class="wrap">
+<section id="wasser" class="tabp"><div class="wrap">
  <h2>Wassertemperatur</h2>
  <p class="lead" id="wa-l">Meerestemperatur und Wellen an der Küste, Seen und Flüsse im Binnenland.</p>
  <div id="wa-b"></div>
@@ -313,6 +342,8 @@ footer a{color:inherit}
  <p id="foot2"></p>
 </div></footer>
 
+<div class="tabbar" role="tablist" aria-label="Bereiche"><button type="button" role="tab" data-t="jetzt" aria-selected="false"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="3.2"/><path d="M9 2.5v1.3M9 14.2v1.3M2.5 9h1.3M14.2 9h1.3M4.4 4.4l.9.9M12.7 12.7l.9.9M4.4 13.6l.9-.9M12.7 5.3l.9-.9"/><path d="M11 20h7.5a3.5 3.5 0 0 0 0-7 5 5 0 0 0-9.6 1.5A2.8 2.8 0 0 0 11 20z" fill="currentColor" fill-opacity=".15"/></svg><span>Jetzt</span></button><button type="button" role="tab" data-t="radar" aria-selected="false"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12 18.5 5.5"/><circle cx="16" cy="9" r="1.3" fill="currentColor"/></svg><span>Radar</span></button><button type="button" role="tab" data-t="vorhersage" aria-selected="false"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M7.5 14.5h2M11 14.5h2M14.5 14.5h2"/></svg><span>Vorhersage</span></button><button type="button" role="tab" data-t="rueckblick" aria-selected="false"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v4h4"/><path d="M12 8v4.5l3 2"/></svg><span>Rückblick</span></button><button type="button" role="tab" data-t="mehr" aria-selected="false"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="18" cy="12" r="1.6" fill="currentColor"/></svg><span>Mehr</span></button></div>
+<div class="morem" id="morem" hidden><button type="button" data-t="schnee" id="mm-schnee"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/><path d="M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/></svg><span>Schnee</span></button><button type="button" data-t="luft" id="mm-luft"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h11a3 3 0 1 0-3-3M3 15h15a3 3 0 1 1-3 3M3 12h7"/></svg><span>Luft &amp; Pollen</span></button><button type="button" data-t="webcams" id="mm-webcams"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6.5" width="13" height="11" rx="2.5"/><path d="m16 10.5 5-3v9l-5-3"/></svg><span>Webcams</span></button><button type="button" data-t="wasser" id="mm-wasser"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15c2 0 2-1.5 4.5-1.5S9.5 15 12 15s2-1.5 4.5-1.5S18.5 15 21 15M3 19c2 0 2-1.5 4.5-1.5S9.5 19 12 19s2-1.5 4.5-1.5S18.5 19 21 19"/><path d="M12 3.5s-3.5 4-3.5 6.2a3.5 3.5 0 0 0 7 0C15.5 7.5 12 3.5 12 3.5z"/></svg><span>Wasser</span></button></div>
 <script>
 {
 const LOCS=[{id:'pk',name:'Prambachkirchen',land:'Österreich',lat:48.3196,lon:13.9036,el:367,tz:'Europe/Vienna',warn:1,snowSt:1,claef:1,lakes:[['Oberösterreich: Seen und Flüsse (Hydrographischer Dienst OÖ, Menü Wassertemperatur)','https://hydro.ooe.gv.at/'],['Badeseen und Freibäder in Oberösterreich','https://www.oberoesterreich.at/aktivitaeten/sommer/wassersport/wasser-temperaturen.html']]},{id:'li',name:'Linz',land:'Österreich',lat:48.3069,lon:14.2858,el:266,tz:'Europe/Vienna',warn:1,snowSt:1,claef:1,lakes:[['Donau und Seen in Oberösterreich (Hydrographischer Dienst OÖ, Menü Wassertemperatur)','https://hydro.ooe.gv.at/'],['Badeseen und Freibäder in Oberösterreich','https://www.oberoesterreich.at/aktivitaeten/sommer/wassersport/wasser-temperaturen.html']]},{id:'pa',name:'Passau',land:'Deutschland',lat:48.5667,lon:13.4319,el:300,tz:'Europe/Berlin',snowSt:1,claef:1,lakes:[['Donau, Inn und Ilz: Wassertemperaturen (Gewässerkundlicher Dienst Bayern)','https://www.gkd.bayern.de/de/fluesse/wassertemperatur'],['Inn bei Schärding (Hydrographischer Dienst OÖ)','https://hydro.ooe.gv.at/']]},{id:'cp',name:'Červar-Porat',land:'Kroatien',lat:45.2717,lon:13.6025,el:10,tz:'Europe/Zagreb',noSnow:1,sea:[45.27,13.55],seaName:'Adria vor Červar-Porat'},{id:'ij',name:'IJmuiden',land:'Niederlande',lat:52.4583,lon:4.6111,el:5,tz:'Europe/Amsterdam',sea:[52.47,4.5],seaName:'Nordsee vor IJmuiden'}];
@@ -1106,7 +1137,7 @@ for(const b of document.querySelectorAll('.seg button'))b.addEventListener('clic
 try{const r=+localStorage.getItem('pk-range');if([12,48,168,999].includes(r)){RANGE=r;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.r===r))}}catch(e){}
 function refresh(){loadForecast();loadModels();loadEns();loadAir();loadWarn();loadSnow();loadClaef();loadCams();loadSki();loadWater()}
 function radarSrc(){return'https://embed.windy.com/embed2.html?'+new URLSearchParams({lat:L.lat.toFixed(3),lon:L.lon.toFixed(3),detailLat:L.lat.toFixed(3),detailLon:L.lon.toFixed(3),width:650,height:450,zoom:8,level:'surface',overlay:'radar',product:'radar',menu:'',message:'true',marker:'true',calendar:'now',pressure:'',type:'map',location:'coordinates',detail:'',metricWind:'km/h',metricTemp:'°C',radarRange:'-1'}).toString()}
-function showLoc(){$('#schnee').hidden=!!L.noSnow;$('#nav-sn').hidden=!!L.noSnow;const rf=$('#radar-f'),rs=radarSrc();if(rf.getAttribute('src')!==rs)rf.setAttribute('src',rs);$('#radar-l').href=`https://www.windy.com/-Wetterradar-radar?radar,${L.lat.toFixed(3)},${L.lon.toFixed(3)},8`;document.querySelectorAll('.lnm').forEach(e=>e.textContent=L.name);document.querySelectorAll('.lel').forEach(e=>e.textContent=nf(L.el));document.title='Wetter '+L.name;
+function showLoc(){$('#schnee').hidden=!!L.noSnow;if(typeof TAB!=='undefined'&&TAB==='schnee'&&L.noSnow)showTab('jetzt');const rf=$('#radar-f'),rs=radarSrc();if(rf.getAttribute('src')!==rs)rf.setAttribute('src',rs);$('#radar-l').href=`https://www.windy.com/-Wetterradar-radar?radar,${L.lat.toFixed(3)},${L.lon.toFixed(3)},8`;document.querySelectorAll('.lnm').forEach(e=>e.textContent=L.name);document.querySelectorAll('.lel').forEach(e=>e.textContent=nf(L.el));document.title='Wetter '+L.name;
  $('#locs').innerHTML=LOCS.map(x=>`<button type="button" data-id="${x.id}" aria-current="${x===L}"><span>${esc(x.name)}<small>${esc(x.land)} · ${nf(x.el)} m</small></span></button>`).join('')}
 function setLoc(id){const n=LOCS.find(x=>x.id===id);closeSheet();if(!n||n===L)return;L=n;GEN++;try{localStorage.setItem('pk-loc',id);sessionStorage.removeItem('pk-day')}catch(e){}
  F=A=M=E=AQ=null;for(const k in errs)delete errs[k];setErr('','');$('#warn').innerHTML='';$('#nc').hidden=true;$('#strip').innerHTML='';$('#det').innerHTML='';$('#days').innerHTML='';
@@ -1118,6 +1149,23 @@ function closeSheet(){sheet.hidden=true;if(lastFocus)lastFocus.focus()}
 $('#gear').addEventListener('click',()=>{lastFocus=$('#gear');sheet.hidden=false;const c=sheet.querySelector('[aria-current=true]');(c||sheet.querySelector('button')).focus()});
 sheet.addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(b)setLoc(b.dataset.id);else if(e.target===sheet)closeSheet()});
 try{$('#keyi').value=localStorage.getItem('pk-wkey')||''}catch(e){}
+/* Tabs */
+const TABS={jetzt:['hero','jetzt'],radar:['radar'],vorhersage:['stunden','tage','modelle'],rueckblick:['rueckblick'],schnee:['schnee'],luft:['luft'],webcams:['webcams'],wasser:['wasser']};
+const SUBN={schnee:'Schnee',luft:'Luft',webcams:'Webcams',wasser:'Wasser'};
+let TAB='jetzt';const TPOS={};const morem=$('#morem');
+function showTab(t,keep){if(!TABS[t])t='jetzt';if(t==='schnee'&&L.noSnow)t='jetzt';
+ if(!keep)TPOS[TAB]=window.scrollY;TAB=t;
+ document.querySelectorAll('.tabp').forEach(el=>el.classList.toggle('off',!TABS[t].includes(el.id)));
+ const sub=!!SUBN[t];document.querySelectorAll('.tabbar button').forEach(b=>{const on=b.dataset.t===t||(b.dataset.t==='mehr'&&sub);b.setAttribute('aria-selected',on);if(b.dataset.t==='mehr')b.querySelector('span').textContent=sub?SUBN[t]:'Mehr'});
+ morem.querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',b.dataset.t===t));morem.hidden=true;
+ try{history.replaceState(null,'','#tab-'+t);sessionStorage.setItem('pk-tab',t)}catch(e){}
+ window.scrollTo(0,keep?window.scrollY:(TPOS[t]||0))}
+document.querySelector('.tabbar').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;if(b.dataset.t==='mehr'){morem.hidden=!morem.hidden;$('#mm-schnee').hidden=!!L.noSnow;return}if(b.dataset.t===TAB){window.scrollTo({top:0,behavior:'smooth'});return}showTab(b.dataset.t)});
+morem.addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(b)showTab(b.dataset.t)});
+document.addEventListener('click',e=>{if(!morem.hidden&&!e.target.closest('#morem')&&!e.target.closest('.tabbar'))morem.hidden=true});
+$('#tl').addEventListener('click',()=>$('#gear').click());
+{let t=(location.hash.match(/^#tab-(\w+)/)||[])[1];if(!t)try{t=sessionStorage.getItem('pk-tab')}catch(e){}showTab(t||'jetzt',true)}
+
 $('#keyf').addEventListener('submit',e=>{e.preventDefault();try{localStorage.setItem('pk-wkey',$('#keyi').value.trim())}catch(x){}closeSheet();loadCams();loadSki();loadWater()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sheet.hidden)closeSheet()});
 showLoc();
