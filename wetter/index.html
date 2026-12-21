@@ -169,6 +169,12 @@ body{padding-bottom:calc(env(safe-area-inset-bottom) + 96px)}
 .srow b{font-size:16px;white-space:nowrap}
 .srow.key{background:var(--bg)}.srow.key b{font-size:19px}
 #det{grid-auto-flow:dense}
+.wcard{cursor:pointer}.wcard.open{grid-column:1/-1}.wtg{color:var(--mut);margin-left:4px}.wh{margin:8px 0 0!important;text-align:right}
+.wst{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
+.wst div{flex:none;width:74px;scroll-snap-align:start;background:var(--bg);border-radius:12px;padding:8px 4px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--mut)}
+.wst b{font-size:18px;color:var(--ink);line-height:1.1}.wst small{font-size:11px;font-weight:700;color:var(--ink)}
+.wst i{font-style:normal;font-size:10.5px;font-weight:700;color:#0d1520;border-radius:6px;padding:1px 5px}.wst em{font-style:normal;font-size:11px;color:#ff4d6d;font-weight:700}
+
 .pres{grid-column:1/-1}.pfc{color:var(--ink)!important;font-weight:700;font-size:15px!important;text-align:center}
 .pf{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px}.pf div{background:var(--bg);border-radius:10px;padding:8px 10px}.pf span{display:block;font-size:12px;color:var(--mut)}.pf b{display:block;font-size:18px;color:var(--ink)}.pf small{font-size:12px;color:var(--mut)}
 .moon{grid-column:1/-1}.moon .v{font-size:34px}
@@ -726,12 +732,21 @@ function presCard(c,h,hi){
    tipExtra:i=>i>=3?'3-Std.-Tendenz: '+presTrend(W[i]-W[i-3])[0]:'',axes:[{fmt:v=>np(v,0)}],hlines:[{v:1013,label:'1013',color:'rgba(130,150,180,.8)'}],
    series:[{type:'area',y:W,color:'#7b61ff',op:.12,noTip:1},{y:W,color:'#7b61ff',w:2.5,name:'Luftdruck',fmt:v=>np(v)+' hPa'}]})};
 }
+
+/* Wind 24 Stunden */
+let WOPEN=false;
+const BCOL=['#cfe8ff','#b5ddff','#9fd3ff','#7fc4ff','#5fd3b0','#3ccf6e','#ffd23f','#ffb347','#ff8a3d','#ff6b2c','#e8352f','#c2185b','#7d2181'];
+function windDet(h,hi){if(!WOPEN)return'';const e=Math.min(h.time.length,hi+24),c=[];
+ for(let i=hi;i<e;i++){const d=h.wind_direction_10m[i],v=h.wind_speed_10m[i],g=h.wind_gusts_10m[i],b=bft(v||0);
+  c.push(`<div><span>${i===hi?'Jetzt':h.time[i].slice(11,13)+' Uhr'}</span><svg viewBox="-12 -12 24 24" width="28" height="28" aria-label="aus ${esc(DIRL[dirn(d)]||'')}"><circle r="11" fill="var(--card)"/><g transform="rotate(${((d??0)+180)%360})"><path d="M0,-9 L5,5 L0,2 L-5,5Z" fill="var(--ink)"/></g></svg><small>${dirn(d)}</small><b>${nf(v)}</b><i style="background:${BCOL[b]}">${b} Bft</i><em>Böen ${nf(g)}</em></div>`)}
+ const mx=maxv(h.wind_gusts_10m.slice(hi,e)),mi=h.wind_gusts_10m.slice(hi,e).indexOf(mx);
+ return`<div class="wdet"><p class="sm" style="margin:10px 0 6px">Wind in km/h, Pfeil zeigt, wohin der Wind weht. Stärkste Böe: <b style="color:var(--ink)">${nf(mx)} km/h</b> um ${h.time[hi+mi].slice(11,16)} Uhr.</p><div class="wst">${c.join('')}</div></div>`}
 /* Detailkarten */
 function renderDetails(){
  const c=F.current,h=F.hourly,d=F.daily,hi=F.hi,ti=F.ti,H=k=>h[k]?.[hi];
  const cards=[];
  const ws=c.wind_speed_10m,wd=c.wind_direction_10m,b=bft(ws);
- cards.push(`<div class="card dt"><h3>Wind <span>${b} Bft</span></h3><div class="flex"><svg viewBox="-50 -50 100 100" width="92" height="92" aria-hidden="true"><circle r="44" fill="none" stroke="var(--line)" stroke-width="2"/>${['N','O','S','W'].map((t,i)=>`<text x="${[0,36,0,-36][i]}" y="${[-32,4,40,4][i]}" text-anchor="middle" class="tk tb">${t}</text>`).join('')}<g transform="rotate(${((wd??0)+180)%360})"><path d="M0,-30 L8,-12 L2,-14 L2,24 L-2,24 L-2,-14 L-8,-12Z" fill="var(--acc)"/></g></svg><div><div class="v">${nf(ws)} <small>km/h</small></div><p>aus ${esc(DIRL[dirn(wd)]||'–')} (${nf(wd)}°)<br>Böen ${nf(c.wind_gusts_10m)} km/h · ${BFT[b]}</p></div></div></div>`);
+ cards.push(`<div class="card dt wcard${WOPEN?' open':''}" id="wcard" role="button" tabindex="0" aria-expanded="${WOPEN}"><h3>Wind <span>${b} Bft <b class="wtg">${WOPEN?'▴':'▾'}</b></span></h3><div class="flex"><svg viewBox="-50 -50 100 100" width="92" height="92" aria-hidden="true"><circle r="44" fill="none" stroke="var(--line)" stroke-width="2"/>${['N','O','S','W'].map((t,i)=>`<text x="${[0,36,0,-36][i]}" y="${[-32,4,40,4][i]}" text-anchor="middle" class="tk tb">${t}</text>`).join('')}<g transform="rotate(${((wd??0)+180)%360})"><path d="M0,-30 L8,-12 L2,-14 L2,24 L-2,24 L-2,-14 L-8,-12Z" fill="var(--acc)"/></g></svg><div><div class="v">${nf(ws)} <small>km/h</small></div><p>aus ${esc(DIRL[dirn(wd)]||'–')} (${nf(wd)}°)<br>Böen ${nf(c.wind_gusts_10m)} km/h · ${BFT[b]}</p></div></div>${windDet(h,hi)}<p class="sm wh">${WOPEN?'Tippen zum Schließen':'Tippen für die nächsten 24 Stunden'}</p></div>`);
  const PR=presCard(c,h,hi);cards.push(PR.html);
  const dp=H('dew_point_2m'),cf=dp==null?'':dp<10?'trocken, angenehm':dp<16?'angenehm':dp<18?'etwas schwül':dp<21?'schwül':'drückend schwül';
  cards.push(`<div class="card dt"><h3>Feuchte</h3><div class="v">${nf(c.relative_humidity_2m)} <small>%</small></div><p>Taupunkt ${tf(dp,1)} · ${cf}</p><div class="mb"><span style="width:${c.relative_humidity_2m}%;background:#2bb3a3"></span></div></div>`);
@@ -750,6 +765,7 @@ function renderDetails(){
   cards.splice(1,0,`<div class="card dt"><h3>Gefühlte Temperatur</h3><div class="v">${tf(ap,1)}</div><p><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${st[2]};margin-right:6px"></span><b style="color:var(--ink)">${st[1]}</b><br>Windchill ${wc!=null?tf(wc,1):'– (erst unter 10° mit Wind)'} · Hitzeindex ${hx!=null?tf(hx,1):'– (erst ab 27° und schwül)'}</p><div class="chart" id="c-feel" style="margin-top:6px"></div><p class="sm">nächste 48 Std.: Temperatur, gefühlt, Windchill</p></div>`)}
  $('#det').innerHTML=cards.join('');
  fillSolar();
+ {const w=$('#wcard');if(w){const tg=e=>{if(e.target.closest('.wst'))return;WOPEN=!WOPEN;renderDetails()};w.addEventListener('click',tg);w.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();WOPEN=!WOPEN;renderDetails();$('#wcard').focus()}})}}
  try{PR.draw()}catch(e){console.error(e)}
  {const s0=hi,e=Math.min(h.time.length,hi+48),TT=h.time.slice(s0,e),T=h.temperature_2m.slice(s0,e),AP=h.apparent_temperature.slice(s0,e),WC=T.map((t,k)=>wchill(t,h.wind_speed_10m[s0+k])),HX=T.map((t,k)=>hindex(t,h.relative_humidity_2m[s0+k]));const deg=v=>nf(v,1)+'°';
   chart($('#c-feel'),{n:TT.length,h:130,pl:30,label:'Gefühlte Temperatur',axes:[{ticks:3,fmt:v=>nf(v)+'°'}],tick:i=>{const H=+TT[i].slice(11,13);return H===0?{t:WD[pd(TT[i]).getDay()],p:1}:H===12?'12':null},tickGap:28,tipTitle:i=>{const t=pd(TT[i]);return`${WD[t.getDay()]} ${pad(t.getHours())}:00 · ${stress(AP[i])[1]}`},
