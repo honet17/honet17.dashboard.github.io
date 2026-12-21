@@ -169,7 +169,7 @@ body{padding-bottom:calc(env(safe-area-inset-bottom) + 96px)}
 .srow b{font-size:16px;white-space:nowrap}
 .srow.key{background:var(--bg)}.srow.key b{font-size:19px}
 #det{grid-auto-flow:dense}
-.wcard{cursor:pointer}.wcard.open{grid-column:1/-1}.wtg{color:var(--mut);margin-left:4px}.wh{margin:8px 0 0!important;text-align:right}
+.wcard,.pcard{cursor:pointer}.wcard.open{grid-column:1/-1}.wtg{color:var(--mut);margin-left:4px}.wh{margin:8px 0 0!important;text-align:right}
 .wst{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
 .wst div{flex:none;width:74px;scroll-snap-align:start;background:var(--bg);border-radius:12px;padding:8px 4px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--mut)}
 .wst b{font-size:18px;color:var(--ink);line-height:1.1}.wst small{font-size:11px;font-weight:700;color:var(--ink)}
@@ -726,7 +726,8 @@ function presCard(c,h,hi){
  const mi=W.indexOf(minv(W.slice(24))),ma=W.indexOf(maxv(W.slice(24)));
  const tt=i=>{const t=pd(T[i]);return`${WD[t.getDay()]} ${pad(t.getHours())}:00`};
  const facts=[['Änderung 3 Std.',sg(d3,1)+' hPa',tr[0]],['Änderung 24 Std.',d24!=null?sg(d24,1)+' hPa':'–','seit gestern'],['Erwartet in 24 Std.',np(P[Math.min(P.length-1,hi+24)])+' hPa',sg(f24,1)+' hPa'],['Stationsdruck',np(c.surface_pressure)+' hPa',`auf ${nf(L.el)} m Höhe`],['Tiefster Wert 72 Std.',np(W[mi])+' hPa',tt(mi)],['Höchster Wert 72 Std.',np(W[ma])+' hPa',tt(ma)]];
- return{html:`<div class="card dt pres"><h3>Luftdruck <span>${tr[1]} ${tr[0]}</span></h3><div class="sunw"><div>${gauge}<p class="pfc">${esc(fc)}</p><p class="sm">Grauer Pfeil: Stand vor 24 Std. · Normaldruck 1013 hPa</p></div><div><div class="pf">${facts.map(f=>`<div><span>${f[0]}</span><b>${f[1]}</b><small>${esc(f[2])}</small></div>`).join('')}</div><div class="chart" id="c-pres" style="margin-top:10px"></div><p class="sm">Letzte 24 und nächste 72 Stunden, auf Meeresniveau umgerechnet.</p></div></div></div>`,
+ if(!POPEN)return{html:`<div class="card dt pcard" id="pcard" role="button" tabindex="0" aria-expanded="false"><h3>Luftdruck <span>${tr[1]} ${tr[0]} <b class="wtg">▾</b></span></h3><div class="v">${np(p)} <small>hPa</small></div><p>${sg(d3,1)} hPa in 3 Std. · ${zone}<br>${esc(fc)}</p>${spark(P.slice(Math.max(0,hi-24),hi+48),'#7b61ff')}<p class="sm wh">Tippen für Details</p></div>`,draw:()=>{}};
+ return{html:`<div class="card dt pres pcard" id="pcard" role="button" tabindex="0" aria-expanded="true"><h3>Luftdruck <span>${tr[1]} ${tr[0]} <b class="wtg">▴</b></span></h3><div class="sunw"><div>${gauge}<p class="pfc">${esc(fc)}</p><p class="sm">Grauer Pfeil: Stand vor 24 Std. · Normaldruck 1013 hPa</p></div><div><div class="pf">${facts.map(f=>`<div><span>${f[0]}</span><b>${f[1]}</b><small>${esc(f[2])}</small></div>`).join('')}</div><div class="chart" id="c-pres" style="margin-top:10px"></div><p class="sm">Letzte 24 und nächste 72 Stunden, auf Meeresniveau umgerechnet.</p></div></div><p class="sm wh">Tippen zum Schließen</p></div>`,
   draw:()=>chart($('#c-pres'),{n:W.length,h:190,now:hi-s,label:'Luftdruckverlauf',shade:h.is_day?h.is_day.slice(s,e).map(v=>v===0):null,vlines:T.map((t,i)=>t.slice(11,13)==='00'?i:null).filter(v=>v!=null),
    tick:i=>{const t=pd(T[i]),H=t.getHours();return H===0?{t:`${WD[t.getDay()]} ${t.getDate()}.`,p:1}:H===12?'12':null},tickGap:34,tipTitle:i=>{const t=pd(T[i]);return`${WD[t.getDay()]} ${t.getDate()}.${t.getMonth()+1}. ${pad(t.getHours())}:00`},
    tipExtra:i=>i>=3?'3-Std.-Tendenz: '+presTrend(W[i]-W[i-3])[0]:'',axes:[{fmt:v=>np(v,0)}],hlines:[{v:1013,label:'1013',color:'rgba(130,150,180,.8)'}],
@@ -734,7 +735,7 @@ function presCard(c,h,hi){
 }
 
 /* Wind 24 Stunden */
-let WOPEN=false;
+let WOPEN=false,POPEN=false;
 const BCOL=['#cfe8ff','#b5ddff','#9fd3ff','#7fc4ff','#5fd3b0','#3ccf6e','#ffd23f','#ffb347','#ff8a3d','#ff6b2c','#e8352f','#c2185b','#7d2181'];
 function windDet(h,hi){if(!WOPEN)return'';const e=Math.min(h.time.length,hi+24),c=[];
  for(let i=hi;i<e;i++){const d=h.wind_direction_10m[i],v=h.wind_speed_10m[i],g=h.wind_gusts_10m[i],b=bft(v||0);
@@ -765,6 +766,7 @@ function renderDetails(){
   cards.splice(1,0,`<div class="card dt"><h3>Gefühlte Temperatur</h3><div class="v">${tf(ap,1)}</div><p><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${st[2]};margin-right:6px"></span><b style="color:var(--ink)">${st[1]}</b><br>Windchill ${wc!=null?tf(wc,1):'– (erst unter 10° mit Wind)'} · Hitzeindex ${hx!=null?tf(hx,1):'– (erst ab 27° und schwül)'}</p><div class="chart" id="c-feel" style="margin-top:6px"></div><p class="sm">nächste 48 Std.: Temperatur, gefühlt, Windchill</p></div>`)}
  $('#det').innerHTML=cards.join('');
  fillSolar();
+ {const w=$('#pcard');if(w){w.addEventListener('click',e=>{if(e.target.closest('.chart'))return;POPEN=!POPEN;renderDetails()});w.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();POPEN=!POPEN;renderDetails();$('#pcard').focus()}})}}
  {const w=$('#wcard');if(w){const tg=e=>{if(e.target.closest('.wst'))return;WOPEN=!WOPEN;renderDetails()};w.addEventListener('click',tg);w.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();WOPEN=!WOPEN;renderDetails();$('#wcard').focus()}})}}
  try{PR.draw()}catch(e){console.error(e)}
  {const s0=hi,e=Math.min(h.time.length,hi+48),TT=h.time.slice(s0,e),T=h.temperature_2m.slice(s0,e),AP=h.apparent_temperature.slice(s0,e),WC=T.map((t,k)=>wchill(t,h.wind_speed_10m[s0+k])),HX=T.map((t,k)=>hindex(t,h.relative_humidity_2m[s0+k]));const deg=v=>nf(v,1)+'°';
