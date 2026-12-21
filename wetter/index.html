@@ -169,7 +169,8 @@ body{padding-bottom:calc(env(safe-area-inset-bottom) + 96px)}
 .srow b{font-size:16px;white-space:nowrap}
 .srow.key{background:var(--bg)}.srow.key b{font-size:19px}
 #det{grid-auto-flow:dense}
-.wcard,.pcard{cursor:pointer}.wcard.open{grid-column:1/-1}.wtg{color:var(--mut);margin-left:4px}.wh{margin:8px 0 0!important;text-align:right}
+.wcard,.pcard,.fcard{cursor:pointer}.fcard.open{grid-column:1/-1}
+.fst div{width:78px}.fst .tc{display:inline-block;min-width:46px;padding:1px 5px;border-radius:7px;font-weight:800;color:#0d1520;font-size:13px}.wcard.open{grid-column:1/-1}.wtg{color:var(--mut);margin-left:4px}.wh{margin:8px 0 0!important;text-align:right}
 .wst{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
 .wst div{flex:none;width:74px;scroll-snap-align:start;background:var(--bg);border-radius:12px;padding:8px 4px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--mut)}
 .wst b{font-size:18px;color:var(--ink);line-height:1.1}.wst small{font-size:11px;font-weight:700;color:var(--ink)}
@@ -735,13 +736,20 @@ function presCard(c,h,hi){
 }
 
 /* Wind 24 Stunden */
-let WOPEN=false,POPEN=false;
+let WOPEN=false,POPEN=false,FOPEN=false;
 const BCOL=['#cfe8ff','#b5ddff','#9fd3ff','#7fc4ff','#5fd3b0','#3ccf6e','#ffd23f','#ffb347','#ff8a3d','#ff6b2c','#e8352f','#c2185b','#7d2181'];
 function windDet(h,hi){if(!WOPEN)return'';const e=Math.min(h.time.length,hi+24),c=[];
  for(let i=hi;i<e;i++){const d=h.wind_direction_10m[i],v=h.wind_speed_10m[i],g=h.wind_gusts_10m[i],b=bft(v||0);
   c.push(`<div><span>${i===hi?'Jetzt':h.time[i].slice(11,13)+' Uhr'}</span><svg viewBox="-12 -12 24 24" width="28" height="28" aria-label="aus ${esc(DIRL[dirn(d)]||'')}"><circle r="11" fill="var(--card)"/><g transform="rotate(${((d??0)+180)%360})"><path d="M0,-9 L5,5 L0,2 L-5,5Z" fill="var(--ink)"/></g></svg><small>${dirn(d)}</small><b>${nf(v)}</b><i style="background:${BCOL[b]}">${b} Bft</i><em>Böen ${nf(g)}</em></div>`)}
  const mx=maxv(h.wind_gusts_10m.slice(hi,e)),mi=h.wind_gusts_10m.slice(hi,e).indexOf(mx);
  return`<div class="wdet"><p class="sm" style="margin:10px 0 6px">Wind in km/h, Pfeil zeigt, wohin der Wind weht. Stärkste Böe: <b style="color:var(--ink)">${nf(mx)} km/h</b> um ${h.time[hi+mi].slice(11,16)} Uhr.</p><div class="wst">${c.join('')}</div></div>`}
+
+/* Gefühlte Temperatur 24 Stunden mit Chill-Effekt */
+const CHL=[[2,'kein','#d5dde8'],[5,'leicht','#9fd3ff'],[8,'mäßig','#5aa9ff'],[12,'stark','#2f7bff'],[1e9,'sehr stark','#5b3cc4']];
+function feelDet(h,hi){if(!FOPEN)return'';const e=Math.min(h.time.length,hi+24),c=[];let mxC=0,mxI=hi;
+ for(let i=hi;i<e;i++){const t=h.temperature_2m[i],ap=h.apparent_temperature[i],eff=Math.max(0,t-ap),k=CHL.find(x=>eff<x[0]);if(eff>mxC){mxC=eff;mxI=i}
+  c.push(`<div><span>${i===hi?'Jetzt':h.time[i].slice(11,13)+' Uhr'}</span><small>Temp. ${nf(t,0)}°</small><span class="tc" style="background:${tcol(ap)}">${nf(ap,1)}°</span><i style="background:${k[2]};color:${eff>=8?'#fff':'#0d1520'}">${eff>=.5?'−'+nf(eff,0)+'°':'0°'}</i><em style="color:var(--mut)">${k[1]}</em></div>`)}
+ return`<div class="wdet"><p class="sm" style="margin:10px 0 6px">Gefühlte Temperatur und Chill-Effekt, also wie viel kälter es sich durch Wind und Feuchte anfühlt. Am stärksten um ${h.time[mxI].slice(11,16)} Uhr: <b style="color:var(--ink)">−${nf(mxC,0)}°</b>.</p><div class="wst fst">${c.join('')}</div></div>`}
 /* Detailkarten */
 function renderDetails(){
  const c=F.current,h=F.hourly,d=F.daily,hi=F.hi,ti=F.ti,H=k=>h[k]?.[hi];
@@ -763,9 +771,10 @@ function renderDetails(){
  if(h.cape){const cp=maxv(h.cape.slice(hi,hi+24));cards.push(`<div class="card dt"><h3>Gewitterpotenzial</h3><div class="v">${nf(cp)} <small>J/kg CAPE</small></div><p>${cp<300?'Kaum Energie für Gewitter':cp<1000?'Gering, einzelne Schauer möglich':cp<2500?'Mäßig, Gewitter möglich':'Hoch, kräftige Gewitter möglich'} (Höchstwert nächste 24 Std.)</p></div>`)}
  if(h.soil_temperature_0cm){const so=H('soil_temperature_0cm'),sm=H('soil_moisture_0_to_1cm');cards.push(`<div class="card dt"><h3>Boden &amp; Garten</h3><div class="v">${tf(so,1)} <small>Oberfläche</small></div><p>Bodenfeuchte ${sm!=null?nf(sm*100):'–'} Vol.-%${d.et0_fao_evapotranspiration?`<br>Verdunstung heute ${nf(d.et0_fao_evapotranspiration[ti],1)} mm`:''}<br>Niederschlag letzte 7 Tage ${nf(sum(d.precipitation_sum.slice(Math.max(0,ti-7),ti)),1)} mm</p></div>`)}
  {const t=c.temperature_2m,ap=c.apparent_temperature,wc=wchill(t,c.wind_speed_10m),hx=hindex(t,c.relative_humidity_2m),st=stress(ap);
-  cards.splice(1,0,`<div class="card dt"><h3>Gefühlte Temperatur</h3><div class="v">${tf(ap,1)}</div><p><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${st[2]};margin-right:6px"></span><b style="color:var(--ink)">${st[1]}</b><br>Windchill ${wc!=null?tf(wc,1):'– (erst unter 10° mit Wind)'} · Hitzeindex ${hx!=null?tf(hx,1):'– (erst ab 27° und schwül)'}</p><div class="chart" id="c-feel" style="margin-top:6px"></div><p class="sm">nächste 48 Std.: Temperatur, gefühlt, Windchill</p></div>`)}
+  cards.splice(1,0,`<div class="card dt fcard${FOPEN?' open':''}" id="fcard" role="button" tabindex="0" aria-expanded="${FOPEN}"><h3>Gefühlte Temperatur <span><b class="wtg">${FOPEN?'▴':'▾'}</b></span></h3><div class="v">${tf(ap,1)}</div><p><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${st[2]};margin-right:6px"></span><b style="color:var(--ink)">${st[1]}</b><br>Windchill ${wc!=null?tf(wc,1):'– (erst unter 10° mit Wind)'} · Hitzeindex ${hx!=null?tf(hx,1):'– (erst ab 27° und schwül)'}</p><div class="chart" id="c-feel" style="margin-top:6px"></div><p class="sm">nächste 48 Std.: Temperatur, gefühlt, Windchill</p>${feelDet(h,hi)}<p class="sm wh">${FOPEN?'Tippen zum Schließen':'Tippen für die nächsten 24 Stunden'}</p></div>`)}
  $('#det').innerHTML=cards.join('');
  fillSolar();
+ {const w=$('#fcard');if(w){w.addEventListener('click',e=>{if(e.target.closest('.chart')||e.target.closest('.wst'))return;FOPEN=!FOPEN;renderDetails()});w.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();FOPEN=!FOPEN;renderDetails();$('#fcard').focus()}})}}
  {const w=$('#pcard');if(w){w.addEventListener('click',e=>{if(e.target.closest('.chart'))return;POPEN=!POPEN;renderDetails()});w.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();POPEN=!POPEN;renderDetails();$('#pcard').focus()}})}}
  {const w=$('#wcard');if(w){const tg=e=>{if(e.target.closest('.wst'))return;WOPEN=!WOPEN;renderDetails()};w.addEventListener('click',tg);w.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();WOPEN=!WOPEN;renderDetails();$('#wcard').focus()}})}}
  try{PR.draw()}catch(e){console.error(e)}
