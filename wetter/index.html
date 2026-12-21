@@ -96,6 +96,16 @@ nav button{flex:none;font:inherit;font-size:13px;font-weight:700;border:0;backgr
 .tl{flex:1;min-width:0;text-align:left;border:0;background:none;color:var(--ink);font:inherit;font-weight:800;font-size:17px;padding:4px 2px;cursor:pointer}.tl small{display:block;font-size:12px;font-weight:600;color:var(--mut)}
 .gl2,#gear{flex:none;width:42px;height:42px;margin:0;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(255,255,255,.55);background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,.35));color:var(--ink);box-shadow:0 4px 14px rgba(20,40,80,.12),inset 0 1px 0 rgba(255,255,255,.9);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);cursor:pointer}
 .tabp.off{display:none!important}
+.htw{max-height:430px;overflow:auto;border-radius:12px;background:var(--bg);-webkit-overflow-scrolling:touch}
+.ht{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.ht th{position:sticky;top:0;z-index:1;background:var(--bg);font-size:11px;color:var(--mut);font-weight:700;text-align:right;padding:8px 6px;border-bottom:1px solid var(--line)}
+.ht th:first-child,.ht td:first-child{text-align:left}.ht td{padding:5px 6px;text-align:right;border-bottom:1px solid var(--grid);white-space:nowrap}
+.ht td.ic2{text-align:center;padding:2px}.ht td.ic2 .ic{width:26px;height:26px;vertical-align:middle}
+.ht .tc{display:inline-block;min-width:44px;padding:2px 6px;border-radius:7px;font-weight:800;color:#0d1520;text-align:center}
+.ht .dr td{background:var(--card);font-weight:800;font-size:13px;color:var(--ink);text-align:left;padding:7px 8px}
+.ht .nt td:first-child{color:var(--mut)}.ht .rn{color:var(--rain);font-weight:700}
+@media(max-width:420px){.ht{font-size:13px}.ht .hid{display:none}}
+
 @keyframes swl{from{opacity:.3;transform:translateX(40px)}to{opacity:1;transform:none}}@keyframes swr{from{opacity:.3;transform:translateX(-40px)}to{opacity:1;transform:none}}.sw-l{animation:swl .28s ease-out}.sw-r{animation:swr .28s ease-out}
 
 body{padding-bottom:calc(env(safe-area-inset-bottom) + 96px)}
@@ -211,7 +221,7 @@ body{padding-bottom:calc(env(safe-area-inset-bottom) + 96px)}
  <p class="lead">Fingertippen oder mit der Maus über die Grafik fahren zeigt die genauen Werte. Grau hinterlegt ist die Nacht.</p>
  <div class="seg" role="group" aria-label="Zeitraum"><button data-r="12" aria-pressed="false">12 Std.</button><button data-r="48" aria-pressed="true">48 Std.</button><button data-r="168" aria-pressed="false">7 Tage</button><button data-r="999" aria-pressed="false">16 Tage</button></div>
  <div class="two">
-  <div class="card"><h3>Temperatur &amp; Niederschlag</h3><div class="lg"><span><i style="background:var(--hot)"></i>Temperatur</span><span><i style="background:#a35cff"></i>Gefühlt</span><span><i style="background:#2bb3a3"></i>Taupunkt</span><span><i style="background:var(--rain)"></i>Niederschlag mm/h</span></div><div class="chart" id="c-t"></div></div>
+  <div class="card"><h3>Temperatur &amp; Niederschlag</h3><div class="lg"><span><i style="background:var(--hot)"></i>Temperatur</span><span><i style="background:#a35cff"></i>Gefühlt</span><span><i style="background:#2bb3a3"></i>Taupunkt</span><span><i style="background:var(--rain)"></i>Niederschlag mm/h</span></div><div class="chart" id="c-t"></div><h3 style="margin-top:14px">Stündlich als Tabelle</h3><div class="htw" id="t-hr"></div></div>
   <div class="card"><h3>Bewölkung &amp; Regenrisiko</h3><div class="lg"><span><i style="background:#8392a8"></i>Tiefe Wolken</span><span><i style="background:#aab6c8"></i>Mittelhohe</span><span><i style="background:#d2dae6"></i>Hohe</span><span><i style="background:var(--rain)"></i>Regenwahrscheinlichkeit</span></div><div class="chart" id="c-c"></div></div>
   <div class="card"><h3>Wind &amp; Böen</h3><div class="lg"><span><i style="background:#2bb3a3"></i>Mittelwind km/h</span><span><i style="background:#ff4d6d"></i>Böen</span><span>Pfeile: Windrichtung</span></div><div class="chart" id="c-w"></div></div>
   <div class="card"><h3>Luftdruck &amp; Sonnenschein</h3><div class="lg"><span><i style="background:#7b61ff"></i>Luftdruck hPa</span><span><i style="background:var(--sun)"></i>Sonnenminuten je Stunde</span></div><div class="chart" id="c-p"></div></div>
@@ -754,6 +764,11 @@ function renderHourly(){
   tick:i=>{const t=pd(T[i]),H=t.getHours();if(H===0)return{t:`${WD[t.getDay()]} ${t.getDate()}.`,p:1};if(RANGE===12)return pad(H);if(RANGE===48&&H%3===0)return pad(H);if(RANGE===168&&H===12)return'12';return null},
   tipTitle:i=>{const t=pd(T[i]);return`${WD[t.getDay()]} ${t.getDate()}.${t.getMonth()+1}. ${pad(t.getHours())}:00 · ${wx(h.weather_code[hi+i])[0]}`},tickGap:RANGE===12?22:RANGE===48?30:40};
  const deg=v=>nf(v)+'°';
+ {const T=h.time,rows=[];let lastD='';
+  for(let i=hi;i<e;i++){const t=pd(T[i]),dk=T[i].slice(0,10);if(dk!==lastD){lastD=dk;rows.push(`<tr class="dr"><td colspan="7">${WDL[t.getDay()]}, ${t.getDate()}. ${MONL[t.getMonth()]}</td></tr>`)}
+   const tv=h.temperature_2m[i],pr=h.precipitation?.[i],pp=h.precipitation_probability?.[i],dy=h.is_day?.[i]??1,tc=tcol(tv);
+   rows.push(`<tr class="${dy?'':'nt'}"><td>${i===hi?'Jetzt':pad(t.getHours())+':00'}</td><td class="ic2">${icon(h.weather_code[i],dy)}</td><td><span class="tc" style="background:${tc}">${nf(tv,1)}°</span></td><td>${nf(h.apparent_temperature?.[i],1)}°</td><td class="hid">${nf(h.dew_point_2m?.[i],1)}°</td><td class="rn">${pr>=.05?nf(pr,1):'–'}</td><td class="rn">${pp!=null?nf(pp)+' %':'–'}</td></tr>`)}
+  $('#t-hr').innerHTML=`<table class="ht"><thead><tr><th>Zeit</th><th></th><th>Temp.</th><th>Gefühlt</th><th class="hid">Taupunkt</th><th>mm</th><th>Risiko</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;$('#t-hr').scrollTop=0}
  chart($('#c-t'),{...base,label:'Temperatur und Niederschlag',axes:[{fmt:deg},{min:0,atLeast:2,fmt:v=>nf(v,v<10&&v%1?1:0)}],series:[
   {type:'bar',y:S('precipitation'),axis:1,color:'#1c8ef2',op:.75,name:'Niederschlag',fmt:v=>nf(v,1)+' mm',bw:.8},
   {y:S('dew_point_2m'),color:'#2bb3a3',w:1.5,name:'Taupunkt',fmt:v=>nf(v,1)+'°'},
