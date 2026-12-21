@@ -47,7 +47,6 @@ select,input[type=date]{font:inherit;font-size:16px;padding:8px 12px;min-height:
 </style>
 </head>
 <body>
-<nav class="topb" id="topb"><div class="tbi"><button type="button" class="tl" id="tl"><span class="lnm">Prambachkirchen</span><small id="st2"></small></button><button id="rf" type="button" class="gl2" aria-label="Aktualisieren"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4.5h-4.5"/></svg></button><button id="gear" class="gl2" type="button" aria-label="Ort wählen" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.8 7.8 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.5 7.5 0 0 0-1.7-1L14.9 3h-4l-.4 2.9a7.5 7.5 0 0 0-1.7 1l-2.5-1-2 3.5L6.4 11a7.8 7.8 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.5 7.5 0 0 0 1.7 1l.4 2.9h4l.4-2.9a7.5 7.5 0 0 0 1.7-1l2.5 1 2-3.5zM12.9 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-.9 0)"/></svg></button></div></nav>
 
 <style>
 .hero{color:var(--ink);background:var(--bg);padding:14px 0 20px}
@@ -96,6 +95,7 @@ nav button{flex:none;font:inherit;font-size:13px;font-weight:700;border:0;backgr
 .tl{flex:1;min-width:0;text-align:left;border:0;background:none;color:var(--ink);font:inherit;font-weight:800;font-size:17px;padding:4px 2px;cursor:pointer}.tl small{display:block;font-size:12px;font-weight:600;color:var(--mut)}
 .gl2,#gear{flex:none;width:42px;height:42px;margin:0;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(255,255,255,.55);background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,.35));color:var(--ink);box-shadow:0 4px 14px rgba(20,40,80,.12),inset 0 1px 0 rgba(255,255,255,.9);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);cursor:pointer}
 .tabp.off{display:none!important}
+section.tabp{padding-top:calc(env(safe-area-inset-top) + 24px)}
 .htw{max-height:430px;overflow:auto;border-radius:12px;background:var(--bg);-webkit-overflow-scrolling:touch}
 .ht{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
 .ht th{position:sticky;top:0;z-index:1;background:var(--bg);font-size:11px;color:var(--mut);font-weight:700;text-align:right;padding:8px 6px;border-bottom:1px solid var(--line)}
@@ -109,7 +109,8 @@ nav button{flex:none;font:inherit;font-size:13px;font-weight:700;border:0;backgr
 @keyframes swl{from{opacity:.3;transform:translateX(40px)}to{opacity:1;transform:none}}@keyframes swr{from{opacity:.3;transform:translateX(-40px)}to{opacity:1;transform:none}}.sw-l{animation:swl .28s ease-out}.sw-r{animation:swr .28s ease-out}
 
 body{padding-bottom:calc(env(safe-area-inset-bottom) + 96px)}
-.hero{padding-top:12px}
+.hero{padding-top:calc(env(safe-area-inset-top) + 12px)!important}
+.hbtn{display:flex;gap:8px;flex:none;margin:-4px -4px 0 0}
 .tabbar{position:fixed;z-index:45;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 10px);width:min(460px,calc(100% - 20px));display:flex;gap:2px;padding:5px;border-radius:999px;
  background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,255,255,.38));-webkit-backdrop-filter:blur(24px) saturate(190%);backdrop-filter:blur(24px) saturate(190%);
  border:1px solid rgba(255,255,255,.7);box-shadow:0 12px 34px rgba(15,30,60,.22),0 2px 6px rgba(15,30,60,.08),inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.35)}
@@ -133,7 +134,7 @@ body{padding-bottom:calc(env(safe-area-inset-bottom) + 96px)}
 </style>
 <header class="hero tabp" id="hero">
  <div class="wrap"><div class="box">
-  <div class="loc"><span><span class="lnm">Prambachkirchen</span> · <span class="lel">367</span> m<small id="stamp">Lade Daten …</small></span></div>
+  <div class="loc"><span><span class="lnm">Prambachkirchen</span> · <span class="lel">367</span> m<small id="stamp">Lade Daten …</small></span><span class="hbtn"><button id="rf" type="button" class="gl2" aria-label="Aktualisieren"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4.5h-4.5"/></svg></button><button id="gear" class="gl2" type="button" aria-label="Ort wählen" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.8 7.8 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.5 7.5 0 0 0-1.7-1L14.9 3h-4l-.4 2.9a7.5 7.5 0 0 0-1.7 1l-2.5-1-2 3.5L6.4 11a7.8 7.8 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.5 7.5 0 0 0 1.7 1l.4 2.9h4l.4-2.9a7.5 7.5 0 0 0 1.7-1l2.5 1 2-3.5zM12.9 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-.9 0)"/></svg></button></span></div>
   <div class="top">
    <div><div class="big" id="n-t">–°</div><div class="cond" id="n-c">Wetterdaten werden geladen</div><p class="sub" id="n-f"></p></div>
    <div id="n-ic"></div>
@@ -583,7 +584,7 @@ function renderHero(){
    else{const b=wet.indexOf(true);txt=`Niederschlag ab etwa ${hm(T2[b])} Uhr (${nf(sum(P2),1)} mm in 4 Stunden).`}
    nc.innerHTML=`<b>Regenprognose</b> · ${esc(txt)}<div class="bars">${P2.map(v=>`<span style="height:${Math.max(4,(v||0)/mx*100)}%;opacity:${(v||0)>=.05?1:.25}"></span>`).join('')}</div><div class="ax"><span>${hm(T2[0])}</span><span>${hm(T2[Math.floor(T2.length/2)])}</span><span>${hm(T2[T2.length-1])}</span></div>`;nc.hidden=false}}
  const ts=`Modelllauf ${hm(c.time)} · geladen ${pad(loadedAt.getHours())}:${pad(loadedAt.getMinutes())} Uhr`;
- $('#stamp').textContent=ts;$('#st2').textContent='Stand '+pad(loadedAt.getHours())+':'+pad(loadedAt.getMinutes());
+ $('#stamp').textContent=ts;
 }
 
 
@@ -1181,7 +1182,7 @@ function showTab(t,keep){if(!TABS[t])t='jetzt';if(t==='schnee'&&L.noSnow)t='jetz
 document.querySelector('.tabbar').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;if(b.dataset.t==='mehr'){morem.hidden=!morem.hidden;$('#mm-schnee').hidden=!!L.noSnow;return}if(b.dataset.t===TAB){window.scrollTo({top:0,behavior:'smooth'});return}showTab(b.dataset.t)});
 morem.addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(b)showTab(b.dataset.t)});
 document.addEventListener('click',e=>{if(!morem.hidden&&!e.target.closest('#morem')&&!e.target.closest('.tabbar'))morem.hidden=true});
-$('#tl').addEventListener('click',()=>$('#gear').click());
+
 /* Wischgesten: links/rechts wischen wechselt den Tab */
 {const ORDER=['jetzt','radar','vorhersage','rueckblick','schnee','luft','webcams','wasser'];let sx=0,sy=0,st=0,ok=false;
  const skip='.chart,.strip,.cams,.scroll,.seg,.tabbar,.morem,.sheet,iframe,input,select,textarea,.radar,.mph,.days summary';
