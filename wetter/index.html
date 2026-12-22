@@ -690,7 +690,7 @@ function moonCard(){
    <div class="srow">${sunIco('mvis')}<span>Mond sichtbar<small>vom Aufgang bis zum Untergang</small></span><b>${vis!=null?Math.floor(vis/60)+' h '+pad(Math.round(vis%60))+' min':'–'}</b></div>
   </div>
   <div class="mph">${next.map(n=>`<div><b>${dfmt(n.t,{weekday:'short',day:'numeric',month:'numeric'})}</b><span>${n.n}</span></div>`).join('')}</div></div>
-  <div><button type="button" class="eh" data-e="m" aria-expanded="${MEOPEN}" style="margin-top:0">Nächste Mondfinsternisse<b>${MEOPEN?'▴':'▾'}</b></button><p class="sm" style="margin:0 0 8px">${nextVis?`Die nächste in ${esc(L.name)} sichtbare: <b style="color:var(--ink)">${dfmt(nextVis.v.tm,{day:'numeric',month:'long',year:'numeric'})}</b>`:''}</p><div class="ebody"${MEOPEN?'':' hidden'}><div class="erows">${eRows}</div><p class="sm">Zeiten: NASA-Finsterniskatalog. Die Sichtbarkeit wird aus dem Mondstand am Ort berechnet.</p></div></div></div></div>`;
+  <div><button type="button" class="eh" data-e="m" aria-expanded="${MEOPEN}" style="margin-top:0">Nächste Mondfinsternisse<b>${MEOPEN?'▴':'▾'}</b></button><div class="ebody"${MEOPEN?'':' hidden'}><div class="erows">${eRows}</div><p class="sm">Zeiten: NASA-Finsterniskatalog. Die Sichtbarkeit wird aus dem Mondstand am Ort berechnet.</p></div></div></div></div>`;
 }
 /* Sonnenfinsternisse am Ort (astronomy-engine, MIT-Lizenz) */
 let ASTRO=null;const SECL={};
