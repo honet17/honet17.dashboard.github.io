@@ -169,7 +169,8 @@ body{padding-bottom:calc(env(safe-area-inset-bottom) + 96px)}
 .srow b{font-size:16px;white-space:nowrap}
 .srow.key{background:var(--bg)}.srow.key b{font-size:19px}
 #det{grid-auto-flow:dense}
-.wcard,.pcard,.fcard{cursor:pointer}
+.wcard,.pcard,.fcard,.hcard{cursor:pointer}.hcard.open{grid-column:1/-1}
+.hst div{width:76px}.hst .hb{width:14px;height:44px;border-radius:7px;background:var(--line);display:flex;align-items:flex-end;overflow:hidden;margin:2px 0}.hst .hb i{display:block;width:100%;background:#2bb3a3;border-radius:7px;padding:0}
 .eh{display:flex;justify-content:space-between;align-items:center;width:100%;font:inherit;font-size:16px;font-weight:700;color:var(--ink);background:var(--bg);border:0;border-radius:12px;padding:10px 12px;margin:14px 0 6px;min-height:44px;cursor:pointer;text-align:left}.eh b{color:var(--mut);margin-left:8px}.fcard.open{grid-column:1/-1}
 .fst div{width:78px}.fst .tc{display:inline-block;min-width:46px;padding:1px 5px;border-radius:7px;font-weight:800;color:#0d1520;font-size:13px}.wcard.open{grid-column:1/-1}.wtg{color:var(--mut);margin-left:4px}.wh{margin:8px 0 0!important;text-align:right}
 .wst{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
@@ -737,7 +738,7 @@ function presCard(c,h,hi){
 }
 
 /* Wind 24 Stunden */
-let WOPEN=false,POPEN=false,FOPEN=false,SEOPEN=false,MEOPEN=false;
+let WOPEN=false,POPEN=false,FOPEN=false,SEOPEN=false,MEOPEN=false,HOPEN=false;
 const BCOL=['#cfe8ff','#b5ddff','#9fd3ff','#7fc4ff','#5fd3b0','#3ccf6e','#ffd23f','#ffb347','#ff8a3d','#ff6b2c','#e8352f','#c2185b','#7d2181'];
 function windDet(h,hi){if(!WOPEN)return'';const e=Math.min(h.time.length,hi+24),c=[];
  for(let i=hi;i<e;i++){const d=h.wind_direction_10m[i],v=h.wind_speed_10m[i],g=h.wind_gusts_10m[i],b=bft(v||0);
@@ -751,6 +752,14 @@ function feelDet(h,hi){if(!FOPEN)return'';const e=Math.min(h.time.length,hi+24),
  for(let i=hi;i<e;i++){const t=h.temperature_2m[i],ap=h.apparent_temperature[i],eff=Math.max(0,t-ap),k=CHL.find(x=>eff<x[0]);if(eff>mxC){mxC=eff;mxI=i}
   c.push(`<div><span>${i===hi?'Jetzt':h.time[i].slice(11,13)+' Uhr'}</span><small>Temp. ${nf(t,0)}°</small><span class="tc" style="background:${tcol(ap)}">${nf(ap,1)}°</span><i style="background:${k[2]};color:${eff>=8?'#fff':'#0d1520'}">${eff>=.5?'−'+nf(eff,0)+'°':'0°'}</i><em style="color:var(--mut)">${k[1]}</em></div>`)}
  return`<div class="wdet"><p class="sm" style="margin:10px 0 6px">Gefühlte Temperatur und Chill-Effekt, also wie viel kälter es sich durch Wind und Feuchte anfühlt. Am stärksten um ${h.time[mxI].slice(11,16)} Uhr: <b style="color:var(--ink)">−${nf(mxC,0)}°</b>.</p><div class="wst fst">${c.join('')}</div></div>`}
+
+/* Feuchte 24 Stunden */
+const dpc=d=>d==null?['–','#d5dde8']:d<10?['trocken','#ffe08a']:d<16?['angenehm','#3ccf6e']:d<18?['etwas schwül','#ffb347']:d<21?['schwül','#ff8a3d']:['drückend','#e8352f'];
+function humDet(h,hi){if(!HOPEN)return'';const e=Math.min(h.time.length,hi+24),c=[];
+ for(let i=hi;i<e;i++){const rh=h.relative_humidity_2m[i],dp=h.dew_point_2m?.[i],t=h.temperature_2m[i],k=dpc(dp),fog=t!=null&&dp!=null&&t-dp<1.5&&rh>=95;
+  c.push(`<div><span>${i===hi?'Jetzt':h.time[i].slice(11,13)+' Uhr'}</span><b>${nf(rh)}<small style="font-weight:600"> %</small></b><div class="hb"><i style="height:${Math.max(4,rh||0)}%"></i></div><small>TP ${nf(dp,1)}°</small><i style="background:${k[2]}">${k[0]}</i>${fog?'<em style="color:var(--mut)">Nebelgefahr</em>':''}</div>`)}
+ const rs=h.relative_humidity_2m.slice(hi,e);
+ return`<div class="wdet"><p class="sm" style="margin:10px 0 6px">Relative Luftfeuchte und Taupunkt (TP). Nächste 24 Std.: ${nf(minv(rs))} bis ${nf(maxv(rs))} %. Liegt die Temperatur kaum über dem Taupunkt, droht Nebel oder Reif.</p><div class="wst hst">${c.join('')}</div></div>`}
 /* Detailkarten */
 function renderDetails(){
  const c=F.current,h=F.hourly,d=F.daily,hi=F.hi,ti=F.ti,H=k=>h[k]?.[hi];
@@ -759,7 +768,7 @@ function renderDetails(){
  cards.push(`<div class="card dt wcard${WOPEN?' open':''}" id="wcard" role="button" tabindex="0" aria-expanded="${WOPEN}"><h3>Wind <span>${b} Bft <b class="wtg">${WOPEN?'▴':'▾'}</b></span></h3><div class="flex"><svg viewBox="-50 -50 100 100" width="92" height="92" aria-hidden="true"><circle r="44" fill="none" stroke="var(--line)" stroke-width="2"/>${['N','O','S','W'].map((t,i)=>`<text x="${[0,36,0,-36][i]}" y="${[-32,4,40,4][i]}" text-anchor="middle" class="tk tb">${t}</text>`).join('')}<g transform="rotate(${((wd??0)+180)%360})"><path d="M0,-30 L8,-12 L2,-14 L2,24 L-2,24 L-2,-14 L-8,-12Z" fill="var(--acc)"/></g></svg><div><div class="v">${nf(ws)} <small>km/h</small></div><p>aus ${esc(DIRL[dirn(wd)]||'–')} (${nf(wd)}°)<br>Böen ${nf(c.wind_gusts_10m)} km/h · ${BFT[b]}</p></div></div>${windDet(h,hi)}<p class="sm wh">${WOPEN?'Tippen zum Schließen':'Tippen für die nächsten 24 Stunden'}</p></div>`);
  const PR=presCard(c,h,hi);cards.push(PR.html);
  const dp=H('dew_point_2m'),cf=dp==null?'':dp<10?'trocken, angenehm':dp<16?'angenehm':dp<18?'etwas schwül':dp<21?'schwül':'drückend schwül';
- cards.push(`<div class="card dt"><h3>Feuchte</h3><div class="v">${nf(c.relative_humidity_2m)} <small>%</small></div><p>Taupunkt ${tf(dp,1)} · ${cf}</p><div class="mb"><span style="width:${c.relative_humidity_2m}%;background:#2bb3a3"></span></div></div>`);
+ cards.push(`<div class="card dt hcard${HOPEN?' open':''}" id="hcard" role="button" tabindex="0" aria-expanded="${HOPEN}"><h3>Feuchte <span><b class="wtg">${HOPEN?'▴':'▾'}</b></span></h3><div class="v">${nf(c.relative_humidity_2m)} <small>%</small></div><p>Taupunkt ${tf(dp,1)} · ${cf}</p><div class="mb"><span style="width:${c.relative_humidity_2m}%;background:#2bb3a3"></span></div>${humDet(h,hi)}<p class="sm wh">${HOPEN?'Tippen zum Schließen':'Tippen für die nächsten 24 Stunden'}</p></div>`);
  const ux=H('uv_index'),um=d.uv_index_max?.[ti];
  if(ux!=null||um!=null)cards.push(`<div class="card dt"><h3>UV-Index</h3><div class="v">${nf(ux,1)} <small>${uvc(ux)}</small></div><p>Tageshöchstwert ${nf(um,1)} (${uvc(um)})</p><div class="uvb"><i style="left:${Math.min(100,(um||0)/11*100)}%"></i></div></div>`);
  const vis=H('visibility');
@@ -776,6 +785,7 @@ function renderDetails(){
  $('#det').innerHTML=cards.join('');
  fillSolar();
  $('#det').querySelectorAll('.eh').forEach(b=>b.addEventListener('click',()=>{const m=b.dataset.e==='m';const o=!(m?MEOPEN:SEOPEN);if(m)MEOPEN=o;else SEOPEN=o;b.setAttribute('aria-expanded',o);b.querySelector('b').textContent=o?'▴':'▾';b.parentElement.querySelector('.ebody').hidden=!o}));
+ {const w=$('#hcard');if(w){w.addEventListener('click',e=>{if(e.target.closest('.wst'))return;HOPEN=!HOPEN;renderDetails()});w.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();HOPEN=!HOPEN;renderDetails();$('#hcard').focus()}})}}
  {const w=$('#fcard');if(w){w.addEventListener('click',e=>{if(e.target.closest('.chart')||e.target.closest('.wst'))return;FOPEN=!FOPEN;renderDetails()});w.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();FOPEN=!FOPEN;renderDetails();$('#fcard').focus()}})}}
  {const w=$('#pcard');if(w){w.addEventListener('click',e=>{if(e.target.closest('.chart'))return;POPEN=!POPEN;renderDetails()});w.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();POPEN=!POPEN;renderDetails();$('#pcard').focus()}})}}
  {const w=$('#wcard');if(w){const tg=e=>{if(e.target.closest('.wst'))return;WOPEN=!WOPEN;renderDetails()};w.addEventListener('click',tg);w.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();WOPEN=!WOPEN;renderDetails();$('#wcard').focus()}})}}
