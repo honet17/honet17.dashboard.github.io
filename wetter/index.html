@@ -169,7 +169,7 @@ body{padding-bottom:calc(env(safe-area-inset-bottom) + 96px)}
 .srow b{font-size:16px;white-space:nowrap}
 .srow.key{background:var(--bg)}.srow.key b{font-size:19px}
 #det{grid-auto-flow:dense}
-.wcard,.pcard,.fcard,.hcard,.vcard{cursor:pointer}.vcard.open{grid-column:1/-1}.hst .ic{width:30px;height:30px}.hcard.open{grid-column:1/-1}
+.wcard,.pcard,.fcard,.hcard,.vcard,.ucard{cursor:pointer}.ucard.open{grid-column:1/-1}.vcard.open{grid-column:1/-1}.hst .ic{width:30px;height:30px}.hcard.open{grid-column:1/-1}
 .hst div{width:76px}.hst .hb{width:14px;height:44px;border-radius:7px;background:var(--line);display:flex;align-items:flex-end;overflow:hidden;margin:2px 0}.hst .hb i{display:block;width:100%;background:#2bb3a3;border-radius:7px;padding:0}
 .eh{display:flex;justify-content:space-between;align-items:center;width:100%;font:inherit;font-size:16px;font-weight:700;color:var(--ink);background:var(--bg);border:0;border-radius:12px;padding:10px 12px;margin:14px 0 6px;min-height:44px;cursor:pointer;text-align:left}.eh b{color:var(--mut);margin-left:8px}.fcard.open{grid-column:1/-1}
 .fst div{width:78px}.fst .tc{display:inline-block;min-width:46px;padding:1px 5px;border-radius:7px;font-weight:800;color:#0d1520;font-size:13px}.wcard.open{grid-column:1/-1}.wtg{color:var(--mut);margin-left:4px}.wh{margin:8px 0 0!important;text-align:right}
@@ -738,7 +738,7 @@ function presCard(c,h,hi){
 }
 
 /* Wind 24 Stunden */
-let WOPEN=false,POPEN=false,FOPEN=false,SEOPEN=false,MEOPEN=false,HOPEN=false,VOPEN=false;
+let WOPEN=false,POPEN=false,FOPEN=false,SEOPEN=false,MEOPEN=false,HOPEN=false,VOPEN=false,UOPEN=false;
 const BCOL=['#cfe8ff','#b5ddff','#9fd3ff','#7fc4ff','#5fd3b0','#3ccf6e','#ffd23f','#ffb347','#ff8a3d','#ff6b2c','#e8352f','#c2185b','#7d2181'];
 function windDet(h,hi){if(!WOPEN)return'';const e=Math.min(h.time.length,hi+24),c=[];
  for(let i=hi;i<e;i++){const d=h.wind_direction_10m[i],v=h.wind_speed_10m[i],g=h.wind_gusts_10m[i],b=bft(v||0);
@@ -768,6 +768,16 @@ function visDet(h,hi){if(!VOPEN||!h.visibility)return'';const e=Math.min(h.time.
   c.push(`<div><span>${i===hi?'Jetzt':h.time[i].slice(11,13)+' Uhr'}</span>${icon(h.weather_code[i],h.is_day?.[i]??1)}<b>${km2==null?'–':km2>=10?nf(km2):nf(km2,1)}<small style="font-weight:600"> km</small></b><div class="hb vb"><i style="height:${Math.max(4,Math.min(100,(km2||0)/50*100))}%;background:${k[1]}"></i></div><small>${k[2]}</small></div>`)}
  const vs=h.visibility.slice(hi,e),mi=vs.indexOf(minv(vs)),fogH=vs.filter(v=>v!=null&&v<1000).length;
  return`<div class="wdet"><p class="sm" style="margin:10px 0 6px">Sichtweite in km (Modellwert, Balken bis 50 km). Geringste Sicht: <b style="color:var(--ink)">${nf(vs[mi]/1000,1)} km</b> um ${h.time[hi+mi].slice(11,16)} Uhr${fogH?` · Nebel in ${fogH} Stunde${fogH>1?'n':''}`:''}.</p><div class="wst hst">${c.join('')}</div></div>`}
+
+/* UV-Index 24 Stunden */
+const uvcol=u=>u==null?'#d5dde8':u<3?'#3ccf6e':u<6?'#ffd23f':u<8?'#ff8a3d':u<11?'#e8352f':'#a14bd8';
+const uvtip=u=>u==null||u<3?'kein Schutz nötig':u<6?'Sonnenschutz empfohlen':u<8?'Schutz nötig, mittags Schatten':u<11?'unbedingt schützen':'Aufenthalt im Freien meiden';
+function uvDet(h,hi){if(!UOPEN||!h.uv_index)return'';const e=Math.min(h.time.length,hi+24),c=[];
+ for(let i=hi;i<e;i++){const u=h.uv_index[i];
+  c.push(`<div><span>${i===hi?'Jetzt':h.time[i].slice(11,13)+' Uhr'}</span>${icon(h.weather_code[i],h.is_day?.[i]??1)}<b>${nf(u,1)}</b><div class="hb"><i style="height:${Math.max(4,Math.min(100,(u||0)/11*100))}%;background:${uvcol(u)}"></i></div><i style="background:${uvcol(u)};color:${(u||0)>=8?'#fff':'#0d1520'}">${uvc(u)}</i></div>`)}
+ const us=h.uv_index.slice(hi,e),mx=maxv(us),mi=us.indexOf(mx),hr=us.map((u,k)=>u>=3?k:null).filter(k=>k!=null);
+ const prot=hr.length?`Schutz nötig von ${h.time[hi+hr[0]].slice(11,16)} bis ${h.time[hi+hr[hr.length-1]].slice(11,13)}:59 Uhr`:'In den nächsten 24 Stunden ist kein Sonnenschutz nötig';
+ return`<div class="wdet"><p class="sm" style="margin:10px 0 6px">${prot}. Höchstwert <b style="color:var(--ink)">${nf(mx,1)}</b>${mx>0?' um '+h.time[hi+mi].slice(11,16)+' Uhr':''}: ${uvtip(mx)}.</p><div class="wst hst">${c.join('')}</div></div>`}
 /* Detailkarten */
 function renderDetails(){
  const c=F.current,h=F.hourly,d=F.daily,hi=F.hi,ti=F.ti,H=k=>h[k]?.[hi];
@@ -778,7 +788,7 @@ function renderDetails(){
  const dp=H('dew_point_2m'),cf=dp==null?'':dp<10?'trocken, angenehm':dp<16?'angenehm':dp<18?'etwas schwül':dp<21?'schwül':'drückend schwül';
  cards.push(`<div class="card dt hcard${HOPEN?' open':''}" id="hcard" role="button" tabindex="0" aria-expanded="${HOPEN}"><h3>Feuchte <span><b class="wtg">${HOPEN?'▴':'▾'}</b></span></h3><div class="v">${nf(c.relative_humidity_2m)} <small>%</small></div><p>Taupunkt ${tf(dp,1)} · ${cf}</p><div class="mb"><span style="width:${c.relative_humidity_2m}%;background:#2bb3a3"></span></div>${humDet(h,hi)}<p class="sm wh">${HOPEN?'Tippen zum Schließen':'Tippen für die nächsten 24 Stunden'}</p></div>`);
  const ux=H('uv_index'),um=d.uv_index_max?.[ti];
- if(ux!=null||um!=null)cards.push(`<div class="card dt"><h3>UV-Index</h3><div class="v">${nf(ux,1)} <small>${uvc(ux)}</small></div><p>Tageshöchstwert ${nf(um,1)} (${uvc(um)})</p><div class="uvb"><i style="left:${Math.min(100,(um||0)/11*100)}%"></i></div></div>`);
+ if(ux!=null||um!=null)cards.push(`<div class="card dt ucard${UOPEN?' open':''}" id="ucard" role="button" tabindex="0" aria-expanded="${UOPEN}"><h3>UV-Index <span><b class="wtg">${UOPEN?'▴':'▾'}</b></span></h3><div class="v">${nf(ux,1)} <small>${uvc(ux)}</small></div><p>Tageshöchstwert ${nf(um,1)} (${uvc(um)})</p><div class="uvb"><i style="left:${Math.min(100,(um||0)/11*100)}%"></i></div>${uvDet(h,hi)}<p class="sm wh">${UOPEN?'Tippen zum Schließen':'Tippen für die nächsten 24 Stunden'}</p></div>`);
  const vis=H('visibility');
  if(vis!=null)cards.push(`<div class="card dt vcard${VOPEN?' open':''}" id="vcard" role="button" tabindex="0" aria-expanded="${VOPEN}"><h3>Sichtweite <span><b class="wtg">${VOPEN?'▴':'▾'}</b></span></h3><div class="v">${vis>=10000?nf(vis/1000):nf(vis/1000,1)} <small>km</small></div><p>${visc(vis)[0]}</p>${visDet(h,hi)}<p class="sm wh">${VOPEN?'Tippen zum Schließen':'Tippen für die nächsten 24 Stunden'}</p></div>`);
  cards.push(sunCard(c,d,ti));
@@ -793,6 +803,7 @@ function renderDetails(){
  $('#det').innerHTML=cards.join('');
  fillSolar();
  $('#det').querySelectorAll('.eh').forEach(b=>b.addEventListener('click',()=>{const m=b.dataset.e==='m';const o=!(m?MEOPEN:SEOPEN);if(m)MEOPEN=o;else SEOPEN=o;b.setAttribute('aria-expanded',o);b.querySelector('b').textContent=o?'▴':'▾';b.parentElement.querySelector('.ebody').hidden=!o}));
+ {const w=$('#ucard');if(w){w.addEventListener('click',e=>{if(e.target.closest('.wst'))return;UOPEN=!UOPEN;renderDetails()});w.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();UOPEN=!UOPEN;renderDetails();$('#ucard').focus()}})}}
  {const w=$('#vcard');if(w){w.addEventListener('click',e=>{if(e.target.closest('.wst'))return;VOPEN=!VOPEN;renderDetails()});w.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();VOPEN=!VOPEN;renderDetails();$('#vcard').focus()}})}}
  {const w=$('#hcard');if(w){w.addEventListener('click',e=>{if(e.target.closest('.wst'))return;HOPEN=!HOPEN;renderDetails()});w.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();HOPEN=!HOPEN;renderDetails();$('#hcard').focus()}})}}
  {const w=$('#fcard');if(w){w.addEventListener('click',e=>{if(e.target.closest('.chart')||e.target.closest('.wst'))return;FOPEN=!FOPEN;renderDetails()});w.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();FOPEN=!FOPEN;renderDetails();$('#fcard').focus()}})}}
