@@ -353,6 +353,7 @@ td.n{font-weight:800;white-space:nowrap}
  <h2>Wassertemperatur</h2>
  <p class="lead" id="wa-l">Meerestemperatur und Wellen an der Küste, Seen und Flüsse im Binnenland.</p>
  <div id="wa-b"></div>
+ <div id="wa-h"></div>
 </div></section>
 <style>.tdx{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin:6px 0 4px}.tdx div{flex:none;background:var(--bg);border-radius:12px;padding:8px 10px;min-width:118px;border-left:4px solid #0b4f9c}.tdx .nw{border-left-color:#9fc4e8}.tdx span{display:block;font-size:12px;color:var(--mut)}.tdx b{display:block;font-size:16px;color:var(--ink)}.tdx small{color:var(--mut)}.wl{margin:8px 0 0;padding-left:20px}.wl li{margin:6px 0}.wl a{color:var(--ink);font-weight:700}</style>
 
@@ -1061,6 +1062,65 @@ function renderWater(){
  chart($('#c-wav'),{...base,h:220,label:'Wellen',arrows:S('wave_direction'),axes:[{min:0,atLeast:1,fmt:v=>nf(v,v%1?1:0)}],series:[{type:'area',y:S('wave_height'),color:'#1c8ef2',op:.18,noTip:1},{y:S('swell_wave_height'),color:'#0b4f9c',w:1.5,name:'Dünung',fmt:v=>nf(v,1)+' m'},{y:S('wind_wave_height'),color:'#7fb6ff',w:1.5,dash:'4 3',name:'Windsee',fmt:v=>nf(v,1)+' m'},{y:S('wave_height'),color:'#1c8ef2',w:2.5,name:'Wellenhöhe',fmt:v=>nf(v,1)+' m'}],tipExtra:i=>{const p=S('wave_period')[i];return p!=null?'Periode '+nf(p)+' s':''}});
 }
 
+/* Langjährige Meerestemperaturen (NOAA OISST v2.1, täglich, 0,25°, seit Sept. 1981) */
+let OI=null;const OIP={cp:[[45.375,13.375],[45.125,13.375]],ij:[[52.375,4.375],[52.625,4.375]]};
+const ERD='https://coastwatch.pfeg.noaa.gov/erddap/griddap/';
+async function loadSST(){
+ const box=$('#wa-h');OI=null;if(!L.sea||!OIP[L.id]){box.innerHTML='';return}
+ const g=GEN,id=L.id,key='pk-oisst-'+id;box.innerHTML='<p class="sm mut">Langjährige Meerestemperaturen werden geladen …</p>';
+ try{let c=null;try{c=JSON.parse(localStorage.getItem(key)||'null')}catch(e){}
+  if(!c||c.d!==ymd(new Date())){let d=null;
+   for(const[la,lo]of OIP[id]){const r=await fetch(`${ERD}ncdcOisst21Agg_LonPM180.json?sst[(1981-09-01T12:00:00Z):1:(last)][(0.0)][(${la})][(${lo})]`);if(g!==GEN)return;if(!r.ok)throw new Error('HTTP '+r.status);const rows=(await r.json()).table.rows;if(rows.some(x=>x[4]!=null)){d=rows;break}}
+   if(!d)throw new Error('kein Meerespunkt gefunden');
+   const t0=Date.UTC(+d[0][0].slice(0,4),+d[0][0].slice(5,7)-1,+d[0][0].slice(8,10)),di=s2=>Math.round((Date.UTC(+s2.slice(0,4),+s2.slice(5,7)-1,+s2.slice(8,10))-t0)/864e5);
+   const v=[];for(const x of d){const k=di(x[0]);while(v.length<k)v.push(null);v[k]=x[4]==null?null:Math.round(x[4]*100)/100}
+   try{const last=d[d.length-1][0].slice(0,10),r2=await fetch(`${ERD}ncdcOisst21NrtAgg_LonPM180.json?sst[(${last}T12:00:00Z):1:(last)][(0.0)][(${d[0][2]})][(${d[0][3]})]`);if(r2.ok){for(const x of (await r2.json()).table.rows){const k=di(x[0]);if(k<v.length)continue;while(v.length<k)v.push(null);v[k]=x[4]==null?null:Math.round(x[4]*100)/100}}}catch(e){}
+   c={d:ymd(new Date()),t0,v,la:d[0][2],lo:d[0][3]};
+   try{for(const k of Object.keys(localStorage))if(k.startsWith('pk-oisst'))localStorage.removeItem(k);localStorage.setItem(key,JSON.stringify(c))}catch(e){}}
+  if(g!==GEN)return;OI=c;renderSST()
+ }catch(e){if(g!==GEN)return;console.error(e);box.innerHTML=`<div class="card"><p class="mut">Die langjährigen Meerestemperaturen konnten nicht geladen werden (${esc(e.message)}).</p></div>`}
+}
+function sstScroll(){const w=$('#o5w');if(!w||w.dataset.done||!w.clientWidth)return;const td=new Date();w.scrollLeft=Math.max(0,1500*slot(td.getMonth()+1,td.getDate())/366-w.clientWidth/2);w.dataset.done=1}
+function renderSST(){
+ if(!OI)return;const{t0,v}=OI,n=v.length,ds=i=>new Date(t0+i*864e5).toISOString().slice(0,10);
+ const Y=[],M=[],S=[];for(let i=0;i<n;i++){const s2=ds(i);Y.push(+s2.slice(0,4));M.push(+s2.slice(5,7));S.push(slot(+s2.slice(5,7),+s2.slice(8,10)))}
+ let lastI=n-1;while(lastI>0&&v[lastI]==null)lastI--;const lastS=ds(lastI),cy=Y[lastI];
+ /* Normalwerte 1991–2020 je Kalendertag */
+ const sm=new Float64Array(366),sc=new Float64Array(366),smin=new Array(366).fill(99),smax=new Array(366).fill(-99);
+ const mon=[...Array(12)].map(()=>({s:0,c:0}));let rx={v:-99,i:0},rn={v:99,i:0};
+ for(let i=0;i<n;i++){const x=v[i];if(x==null)continue;if(Y[i]>=1991&&Y[i]<=2020){sm[S[i]]+=x;sc[S[i]]++;smin[S[i]]=Math.min(smin[S[i]],x);smax[S[i]]=Math.max(smax[S[i]],x);mon[M[i]-1].s+=x;mon[M[i]-1].c++}if(x>rx.v)rx={v:x,i};if(x<rn.v)rn={v:x,i}}
+ const sth=a=>a.map((_,s2)=>{let t=0,c=0;for(let k=-7;k<=7;k++){const z=a[(s2+k+366)%366];if(z!=null&&isFinite(z)&&Math.abs(z)<90){t+=z;c++}}return c?t/c:null});
+ const nm=sth(Array.from(sm,(x,s2)=>sc[s2]?x/sc[s2]:null)),nlo=sth(smin),nhi=sth(smax),mm=mon.map(o=>o.c?o.s/o.c:null);
+ /* Jahresmittel und Trend */
+ const ya={};for(let i=0;i<n;i++)if(v[i]!=null){(ya[Y[i]]=ya[Y[i]]||{s:0,c:0}).s+=v[i];ya[Y[i]].c++}
+ const yf=Object.entries(ya).filter(([y,o])=>o.c>=360).map(([y,o])=>[+y,o.s/o.c]);const xm=mean(yf.map(a=>a[0])),ymn=mean(yf.map(a=>a[1]));let a1=0,a2=0;yf.forEach(([x,y])=>{a1+=(x-xm)*(y-ymn);a2+=(x-xm)**2});const tr=a2?a1/a2*10:null;
+ const warmM=mm.indexOf(maxv(mm)),coldM=mm.indexOf(minv(mm)),annual=mean(mm);
+ const cur=mon.map((_,k)=>{const a=[];for(let i=0;i<n;i++)if(Y[i]===cy&&M[i]===k+1&&v[i]!=null)a.push(v[i]);return a.length?mean(a):null});
+ $('#wa-h').innerHTML=`<h3 style="font-size:22px;margin:22px 0 4px">Meerestemperatur im Jahresverlauf</h3><p class="sm mut" style="margin:0 0 10px">Tageswerte seit ${dmy(ds(0))} (Satellitendaten NOAA OISST, 0,25° Raster vor der Küste), Stand ${dmy(lastS)}. Mittelwerte 1991–2020.</p>
+ <div class="kf"><div class="card"><b style="color:#1c8ef2">${tf(annual,1)}</b><span>Jahresmittel des Meeres</span></div><div class="card"><b style="color:var(--hot)">${tf(mm[warmM],1)}</b><span>wärmster Monat: ${MONL[warmM]}</span></div><div class="card"><b style="color:var(--cold)">${tf(mm[coldM],1)}</b><span>kältester Monat: ${MONL[coldM]}</span></div><div class="card"><b>${sg(tr,2)}°</b><span>Erwärmung pro Jahrzehnt seit ${yf.length?yf[0][0]:'–'}</span></div></div>
+ <div class="two"><div class="card"><h3>Durchschnitt pro Monat</h3><div class="lg"><span><i style="background:#1c8ef2"></i>Mittel 1991–2020</span><span><i style="background:var(--hot)"></i>${cy}</span></div><div class="chart" id="c-om"></div><p class="sm mut">Rekorde: ${tf(rx.v,1)} am ${dmy(ds(rx.i))}, ${tf(rn.v,1)} am ${dmy(ds(rn.i))}.</p></div>
+ <div class="card"><h3>Meerestemperatur an einem Datum</h3><div class="dctl" style="margin:4px 0 10px"><button class="nb" id="sprev" type="button" aria-label="Einen Tag zurück">‹</button><input type="date" id="sdate" aria-label="Datum wählen" min="${ds(0)}" max="${lastS}"><button class="nb" id="snext" type="button" aria-label="Einen Tag vor">›</button></div><div id="sday"></div><div class="chart" id="c-sday"></div></div></div>
+ <div class="card" style="margin-top:12px"><h3>Die letzten 5 Jahre im Vergleich</h3><div class="lg">${[0,1,2,3,4].map(k=>`<span><i style="background:${['#ff6b2c','#1c8ef2','#16a37b','#a35cff','#d69a00'][k]}"></i>${cy-k}</span>`).join('')}<span><i style="background:rgba(130,150,180,.45)"></i>Bereich 1991–2020</span></div><div class="scroll" id="o5w" style="overflow-x:auto"><div class="chart" id="c-o5" style="width:1500px"></div></div><p class="sm mut">Seitlich wischen von Jänner bis Dezember.</p></div>`;
+ chart($('#c-om'),{n:12,h:220,label:'Monatsmittel Meerestemperatur',tick:k=>MON[k],tickGap:20,tipTitle:k=>MONL[k],axes:[{fmt:x=>nf(x)+'°'}],series:[{type:'bar',y:mm,color:x=>tcol(x),bw:.6,name:'Mittel 1991–2020',fmt:x=>nf(x,1)+'°'},{y:cur,color:'#ff6b2c',w:2,dots:4,name:String(cy),fmt:x=>nf(x,1)+'°'}]});
+ /* 5 Jahre */
+ const ys=[cy,cy-1,cy-2,cy-3,cy-4],cols=['#ff6b2c','#1c8ef2','#16a37b','#a35cff','#d69a00'],arr=ys.map(()=>new Array(366).fill(null));
+ for(let i=0;i<n;i++){const k=ys.indexOf(Y[i]);if(k>=0)arr[k][S[i]]=v[i]}
+ const dl=s2=>{const m=CUM.findLastIndex(c=>c<=s2);return`${s2-CUM[m]+1}. ${MONL[m]}`};
+ chart($('#c-o5'),{n:366,h:260,label:'Meerestemperatur der letzten 5 Jahre',vlines:CUM.slice(1),tick:k=>{const m=CUM.indexOf(k-14);return m>=0?MONL[m]:null},tickGap:40,tipTitle:k=>dl(k),axes:[{fmt:x=>nf(x)+'°'}],
+  series:[{type:'band',y:nlo,y2:nhi,color:'rgb(130,150,180)',op:.22,name:'Bereich 1991–2020',fmt:x=>nf(x,1)+'°'},{y:nm,color:'var(--mut)',w:1.2,dash:'4 4',name:'Mittel 1991–2020',fmt:x=>nf(x,1)+'°'},...ys.map((y,k)=>({y:arr[k],color:cols[k],w:k?1.6:2.8,name:String(y),fmt:x=>nf(x,1)+'°'})).reverse()]});
+ sstScroll();
+ /* Datum */
+ const di2=s2=>Math.round((Date.UTC(+s2.slice(0,4),+s2.slice(5,7)-1,+s2.slice(8,10))-t0)/864e5);
+ const show=s2=>{let i=di2(s2);i=Math.max(0,Math.min(lastI,i));const sd=ds(i);$('#sdate').value=sd;const x=v[i],sl=S[i],md=sd.slice(5);
+  const same=[];for(let k=0;k<n;k++)if(ds(k).slice(5)===md&&v[k]!=null)same.push(v[k]);const rank=x!=null?same.filter(q=>q>x).length+1:null;
+  $('#sday').innerHTML=`<div class="pf"><div><span>${WDL[pd(sd).getDay()]}, ${dmy(sd)}</span><b style="color:#1c8ef2">${tf(x,1)}</b></div><div><span>Mittel 1991–2020</span><b>${tf(nm[sl],1)}</b><small>${x!=null?sg(x-nm[sl],1)+'° Abweichung':''}</small></div><div><span>Rang an diesem Datum</span><b>${rank??'–'} / ${same.length}</b><small>1 = wärmstes Jahr</small></div></div>`;
+  const a=Math.max(0,i-7),b=Math.min(lastI,i+7),idx=[];for(let k=a;k<=b;k++)idx.push(k);
+  chart($('#c-sday'),{n:idx.length,h:170,mark:i-a,label:'Meerestemperatur rund um das Datum',tick:k=>{const q=pd(ds(idx[k]));return{t:`${q.getDate()}.${q.getMonth()+1}.`,p:idx[k]===i?1:0}},tickGap:34,tipTitle:k=>dmy(ds(idx[k])),axes:[{ticks:3,fmt:x=>nf(x)+'°'}],series:[{type:'band',y:idx.map(k=>nlo[S[k]]),y2:idx.map(k=>nhi[S[k]]),color:'rgb(130,150,180)',op:.25,name:'Bereich 1991–2020',fmt:x=>nf(x,1)+'°'},{y:idx.map(k=>v[k]),color:'#1c8ef2',w:2.5,dots:3,name:'Meer',fmt:x=>nf(x,1)+'°'}]})};
+ const d0=new Date(lastS+'T12:00');d0.setFullYear(d0.getFullYear()-1);show(ymd(d0));
+ $('#sdate').onchange=()=>{if($('#sdate').value)show($('#sdate').value)};
+ const step=k=>{const q=pd($('#sdate').value);q.setDate(q.getDate()+k);show(ymd(q))};$('#sprev').onclick=()=>step(-1);$('#snext').onclick=()=>step(1);
+}
+
 /* Klimaarchiv */
 async function loadArchive(){
  const pe=$('#arch-p');
@@ -1225,7 +1285,7 @@ function renderYear(y){
 /* Steuerung */
 for(const b of document.querySelectorAll('.seg button'))b.addEventListener('click',()=>{RANGE=+b.dataset.r;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));try{localStorage.setItem('pk-range',RANGE)}catch(e){}if(F)renderHourly()});
 try{const r=+localStorage.getItem('pk-range');if([12,48,168,999].includes(r)){RANGE=r;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.r===r))}}catch(e){}
-function refresh(){loadForecast();loadModels();loadEns();loadAir();loadWarn();loadSnow();loadClaef();loadCams();loadSki();loadWater()}
+function refresh(){loadForecast();loadModels();loadEns();loadAir();loadWarn();loadSnow();loadClaef();loadCams();loadSki();loadWater();loadSST()}
 function radarSrc(){return'https://embed.windy.com/embed2.html?'+new URLSearchParams({lat:L.lat.toFixed(3),lon:L.lon.toFixed(3),detailLat:L.lat.toFixed(3),detailLon:L.lon.toFixed(3),width:650,height:450,zoom:8,level:'surface',overlay:'radar',product:'radar',menu:'',message:'true',marker:'true',calendar:'now',pressure:'',type:'map',location:'coordinates',detail:'',metricWind:'km/h',metricTemp:'°C',radarRange:'-1'}).toString()}
 function showLoc(){$('#schnee').hidden=!!L.noSnow;if(typeof TAB!=='undefined'&&TAB==='schnee'&&L.noSnow)showTab('jetzt');const rf=$('#radar-f'),rs=radarSrc();if(rf.getAttribute('src')!==rs)rf.setAttribute('src',rs);$('#radar-l').href=`https://www.windy.com/-Wetterradar-radar?radar,${L.lat.toFixed(3)},${L.lon.toFixed(3)},8`;document.querySelectorAll('.lnm').forEach(e=>e.textContent=L.name);document.querySelectorAll('.lel').forEach(e=>e.textContent=nf(L.el));document.title='Wetter '+L.name;
  $('#locs').innerHTML=LOCS.map(x=>`<button type="button" data-id="${x.id}" aria-current="${x===L}"><span>${esc(x.name)}<small>${esc(x.land)} · ${nf(x.el)} m</small></span></button>`).join('')}
@@ -1233,7 +1293,7 @@ function setLoc(id){const n=LOCS.find(x=>x.id===id);closeSheet();if(!n||n===L)re
  F=A=M=E=AQ=null;for(const k in errs)delete errs[k];setErr('','');$('#warn').innerHTML='';$('#nc').hidden=true;$('#strip').innerHTML='';$('#det').innerHTML='';$('#days').innerHTML='';
  ['#c-t','#c-c','#c-w','#c-p','#c-mod','#c-modp','#c-ens','#c-ensp','#c-aq'].forEach(s=>{$(s).innerHTML=''});$('#aq').innerHTML='';$('#pol').innerHTML='';
  $('#arch').hidden=true;$('#arch-p').hidden=false;$('#arch-p').textContent='Klimadaten werden geladen …';$('#dsel').value='';$('#n-t').textContent='–°';$('#n-c').textContent='Wetterdaten werden geladen';$('#n-f').textContent='';$('#n-s').textContent='';$('#n-ic').innerHTML='';
- showLoc();window.scrollTo(0,0);$('#sn-st').innerHTML='<h3>Gemessene Schneehöhe</h3><p class="mut sm">Messdaten werden geladen …</p>';$('#c-sn').innerHTML='';$('#sn-sum').textContent='';$('#sn-cl').hidden=true;$('#sn-en').hidden=true;loadForecast().then(()=>loadArchive());loadModels();loadEns();loadAir();loadWarn();loadSnow();loadClaef();loadCams();loadSki();loadWater()}
+ showLoc();window.scrollTo(0,0);$('#sn-st').innerHTML='<h3>Gemessene Schneehöhe</h3><p class="mut sm">Messdaten werden geladen …</p>';$('#c-sn').innerHTML='';$('#sn-sum').textContent='';$('#sn-cl').hidden=true;$('#sn-en').hidden=true;loadForecast().then(()=>loadArchive());loadModels();loadEns();loadAir();loadWarn();loadSnow();loadClaef();loadCams();loadSki();loadWater();loadSST()}
 const sheet=$('#sheet');let lastFocus=null;
 function closeSheet(){sheet.hidden=true;if(lastFocus)lastFocus.focus()}
 $('#gear').addEventListener('click',()=>{lastFocus=$('#gear');sheet.hidden=false;const c=sheet.querySelector('[aria-current=true]');(c||sheet.querySelector('button')).focus()});
@@ -1249,6 +1309,7 @@ function showTab(t,keep){if(!TABS[t])t='jetzt';if(t==='schnee'&&L.noSnow)t='jetz
  const sub=!!SUBN[t];document.querySelectorAll('.tabbar button').forEach(b=>{const on=b.dataset.t===t||(b.dataset.t==='mehr'&&sub);b.setAttribute('aria-selected',on);if(b.dataset.t==='mehr')b.querySelector('span').textContent=sub?SUBN[t]:'Mehr'});
  morem.querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',b.dataset.t===t));morem.hidden=true;
  try{history.replaceState(null,'','#tab-'+t);sessionStorage.setItem('pk-tab',t)}catch(e){}
+ if(t==='wasser'&&typeof sstScroll==='function')requestAnimationFrame(sstScroll);
  window.scrollTo(0,keep?window.scrollY:t==='vorhersage'||t==='stunden'?0:(TPOS[t]||0))}
 document.querySelector('.tabbar').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;if(b.dataset.t==='mehr'){morem.hidden=!morem.hidden;$('#mm-schnee').hidden=!!L.noSnow;return}if(b.dataset.t===TAB){window.scrollTo({top:0,behavior:'smooth'});return}showTab(b.dataset.t)});
 morem.addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(b)showTab(b.dataset.t)});
@@ -1264,13 +1325,13 @@ document.addEventListener('click',e=>{if(!morem.hidden&&!e.target.closest('#more
 
 {let t=(location.hash.match(/^#tab-(\w+)/)||[])[1];if(!t)try{t=sessionStorage.getItem('pk-tab')}catch(e){}showTab(t||'jetzt',true)}
 
-$('#keyf').addEventListener('submit',e=>{e.preventDefault();try{localStorage.setItem('pk-wkey',$('#keyi').value.trim())}catch(x){}closeSheet();loadCams();loadSki();loadWater()});
+$('#keyf').addEventListener('submit',e=>{e.preventDefault();try{localStorage.setItem('pk-wkey',$('#keyi').value.trim())}catch(x){}closeSheet();loadCams();loadSki();loadWater();loadSST()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sheet.hidden)closeSheet()});
 showLoc();
 $('#rf').addEventListener('click',refresh);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&loadedAt&&Date.now()-loadedAt>5*60e3)refresh()});
 setInterval(()=>{if(!document.hidden)refresh()},10*60e3);
-loadForecast().then(()=>loadArchive());loadModels();loadEns();loadAir();loadWarn();loadSnow();loadClaef();loadCams();loadSki();loadWater();
+loadForecast().then(()=>loadArchive());loadModels();loadEns();loadAir();loadWarn();loadSnow();loadClaef();loadCams();loadSki();loadWater();loadSST();
 }
 </script>
 </body>
