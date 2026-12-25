@@ -169,7 +169,7 @@ body{padding-bottom:calc(env(safe-area-inset-bottom) + 96px)}
 .srow b{font-size:16px;white-space:nowrap}
 .srow.key{background:var(--bg)}.srow.key b{font-size:19px}
 #det{grid-auto-flow:dense}
-.wcard,.pcard,.fcard,.hcard,.vcard,.ucard,.tcard{cursor:pointer}.ucard.open{grid-column:1/-1}.vcard.open{grid-column:1/-1}.hst .ic{width:30px;height:30px}.hcard.open{grid-column:1/-1}
+.wcard,.pcard,.fcard,.hcard,.vcard,.ucard,.tcard,.scard{cursor:pointer}.ucard.open{grid-column:1/-1}.vcard.open{grid-column:1/-1}.hst .ic{width:30px;height:30px}.hcard.open{grid-column:1/-1}
 .hst div{width:76px}.hst .hb{width:14px;height:44px;border-radius:7px;background:var(--line);display:flex;align-items:flex-end;overflow:hidden;margin:2px 0}.hst .hb i{display:block;width:100%;background:#2bb3a3;border-radius:7px;padding:0}
 .eh{display:flex;justify-content:space-between;align-items:center;width:100%;font:inherit;font-size:16px;font-weight:700;color:var(--ink);background:var(--bg);border:0;border-radius:12px;padding:10px 12px;margin:14px 0 6px;min-height:44px;cursor:pointer;text-align:left}.eh b{color:var(--mut);margin-left:8px}.fcard.open{grid-column:1/-1}
 .fst div{width:78px}.fst .tc{display:inline-block;min-width:46px;padding:1px 5px;border-radius:7px;font-weight:800;color:#0d1520;font-size:13px}.wcard.open{grid-column:1/-1}.wtg{color:var(--mut);margin-left:4px}.wh{margin:8px 0 0!important;text-align:right}
@@ -355,7 +355,7 @@ td.n{font-weight:800;white-space:nowrap}
  <div id="wa-b"></div>
  <div id="wa-h"></div>
 </div></section>
-<style>.tdx{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin:6px 0 4px}.tdx div{flex:none;background:var(--bg);border-radius:12px;padding:8px 10px;min-width:118px;border-left:4px solid #0b4f9c}.tdx .nw{border-left-color:#9fc4e8}.tdx span{display:block;font-size:12px;color:var(--mut)}.tdx b{display:block;font-size:16px;color:var(--ink)}.tdx small{color:var(--mut)}.trs{display:grid;gap:2px 16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}.tr{display:grid;grid-template-columns:3.4em minmax(40px,1fr) 4.6em 7.4em;gap:8px;align-items:center;padding:4px 8px;border-radius:8px;font-size:14px;color:var(--ink)}.tr:nth-child(odd){background:var(--bg)}.tr span{color:var(--mut);font-variant-numeric:tabular-nums}.tr b{text-align:right;font-variant-numeric:tabular-nums}.tr small{color:var(--mut);font-size:12px}.tb2{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.tb2 i{display:block;height:100%;background:#0b4f9c;border-radius:4px}.tr.th small{color:#0b4f9c;font-weight:800}.tr.tl small{color:#5a8fc9;font-weight:800}.tr.th,.tr.tl{box-shadow:inset 3px 0 0 #0b4f9c}.wl{margin:8px 0 0;padding-left:20px}.wl li{margin:6px 0}.wl a{color:var(--ink);font-weight:700}</style>
+<style>.tdx{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin:6px 0 4px}.tdx div{flex:none;background:var(--bg);border-radius:12px;padding:8px 10px;min-width:118px;border-left:4px solid #0b4f9c}.tdx .nw{border-left-color:#9fc4e8}.tdx span{display:block;font-size:12px;color:var(--mut)}.tdx b{display:block;font-size:16px;color:var(--ink)}.tdx small{color:var(--mut)}.trs{display:grid;gap:2px 16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}.tr{display:grid;grid-template-columns:3.4em minmax(40px,1fr) 4.6em 7.4em;gap:8px;align-items:center;padding:4px 8px;border-radius:8px;font-size:14px;color:var(--ink)}.tr:nth-child(odd){background:var(--bg)}.tr span{color:var(--mut);font-variant-numeric:tabular-nums}.tr b{text-align:right;font-variant-numeric:tabular-nums}.tr small{color:var(--mut);font-size:12px}.tb2{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.tb2 i{display:block;height:100%;background:#0b4f9c;border-radius:4px}.tr.th small{color:#0b4f9c;font-weight:800}.tr.tl small{color:#5a8fc9;font-weight:800}.tr.th,.tr.tl{box-shadow:inset 3px 0 0 #0b4f9c}.tr2{display:grid;grid-template-columns:3.2em 28px minmax(30px,1fr) auto minmax(0,auto);gap:8px;align-items:center;padding:4px 8px;border-radius:8px;font-size:14px;color:var(--ink)}.tr2:nth-child(odd){background:var(--bg)}.tr2>span:first-child{color:var(--mut);font-variant-numeric:tabular-nums}.tr2 .ri{display:grid;place-items:center}.tr2 .ri .ic{width:26px;height:26px}.tr2 b{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.tr2 .rc{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0}.tr2 .rc small{font-size:11.5px;color:var(--mut);white-space:nowrap}.chp{font-style:normal;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;white-space:nowrap}.tc2{display:inline-block;min-width:46px;padding:1px 5px;border-radius:7px;font-weight:800;color:#0d1520;text-align:center}.tr2.mk{box-shadow:inset 3px 0 0 var(--hot)}.wl{margin:8px 0 0;padding-left:20px}.wl li{margin:6px 0}.wl a{color:var(--ink);font-weight:700}</style>
 
 <style>
 footer{padding:30px 0 40px;color:var(--mut);font-size:14px}
@@ -741,44 +741,45 @@ function presCard(c,h,hi){
 /* Wind 24 Stunden */
 let WOPEN=false,POPEN=false,FOPEN=false,SEOPEN=false,MEOPEN=false,HOPEN=false,VOPEN=false,UOPEN=false;
 const BCOL=['#cfe8ff','#b5ddff','#9fd3ff','#7fc4ff','#5fd3b0','#3ccf6e','#ffd23f','#ffb347','#ff8a3d','#ff6b2c','#e8352f','#c2185b','#7d2181'];
-function windDet(h,hi){if(!WOPEN)return'';const e=Math.min(h.time.length,hi+24),c=[];
- for(let i=hi;i<e;i++){const d=h.wind_direction_10m[i],v=h.wind_speed_10m[i],g=h.wind_gusts_10m[i],b=bft(v||0);
-  c.push(`<div><span>${i===hi?'Jetzt':h.time[i].slice(11,13)+' Uhr'}</span><svg viewBox="-12 -12 24 24" width="28" height="28" aria-label="aus ${esc(DIRL[dirn(d)]||'')}"><circle r="11" fill="var(--card)"/><g transform="rotate(${((d??0)+180)%360})"><path d="M0,-9 L5,5 L0,2 L-5,5Z" fill="var(--ink)"/></g></svg><small>${dirn(d)}</small><b>${nf(v)}</b><i style="background:${BCOL[b]}">${b} Bft</i><em>Böen ${nf(g)}</em></div>`)}
- const mx=maxv(h.wind_gusts_10m.slice(hi,e)),mi=h.wind_gusts_10m.slice(hi,e).indexOf(mx);
- return`<div class="wdet"><p class="sm" style="margin:10px 0 6px">Wind in km/h, Pfeil zeigt, wohin der Wind weht. Stärkste Böe: <b style="color:var(--ink)">${nf(mx)} km/h</b> um ${h.time[hi+mi].slice(11,16)} Uhr.</p><div class="wst">${c.join('')}</div></div>`}
-
 /* Gefühlte Temperatur 24 Stunden mit Chill-Effekt */
 const CHL=[[2,'kein','#d5dde8'],[5,'leicht','#9fd3ff'],[8,'mäßig','#5aa9ff'],[12,'stark','#2f7bff'],[1e9,'sehr stark','#5b3cc4']];
-function feelDet(h,hi){if(!FOPEN)return'';const e=Math.min(h.time.length,hi+24),c=[];let mxC=0,mxI=hi;
- for(let i=hi;i<e;i++){const t=h.temperature_2m[i],ap=h.apparent_temperature[i],eff=Math.max(0,t-ap),k=CHL.find(x=>eff<x[0]);if(eff>mxC){mxC=eff;mxI=i}
-  c.push(`<div><span>${i===hi?'Jetzt':h.time[i].slice(11,13)+' Uhr'}</span><small>Temp. ${nf(t,0)}°</small><span class="tc" style="background:${tcol(ap)}">${nf(ap,1)}°</span><i style="background:${k[2]};color:${eff>=8?'#fff':'#0d1520'}">${eff>=.5?'−'+nf(eff,0)+'°':'0°'}</i><em style="color:var(--mut)">${k[1]}</em></div>`)}
- return`<div class="wdet"><p class="sm" style="margin:10px 0 6px">Gefühlte Temperatur und Chill-Effekt, also wie viel kälter es sich durch Wind und Feuchte anfühlt. Am stärksten um ${h.time[mxI].slice(11,16)} Uhr: <b style="color:var(--ink)">−${nf(mxC,0)}°</b>.</p><div class="wst fst">${c.join('')}</div></div>`}
-
 /* Feuchte 24 Stunden */
 const dpc=d=>d==null?['–','#d5dde8']:d<10?['trocken','#ffe08a']:d<16?['angenehm','#3ccf6e']:d<18?['etwas schwül','#ffb347']:d<21?['schwül','#ff8a3d']:['drückend','#e8352f'];
-function humDet(h,hi){if(!HOPEN)return'';const e=Math.min(h.time.length,hi+24),c=[];
- for(let i=hi;i<e;i++){const rh=h.relative_humidity_2m[i],dp=h.dew_point_2m?.[i],t=h.temperature_2m[i],k=dpc(dp),fog=t!=null&&dp!=null&&t-dp<1.5&&rh>=95;
-  c.push(`<div><span>${i===hi?'Jetzt':h.time[i].slice(11,13)+' Uhr'}</span><b>${nf(rh)}<small style="font-weight:600"> %</small></b><div class="hb"><i style="height:${Math.max(4,rh||0)}%"></i></div><small>TP ${nf(dp,1)}°</small><i style="background:${k[2]}">${k[0]}</i>${fog?'<em style="color:var(--mut)">Nebelgefahr</em>':''}</div>`)}
- const rs=h.relative_humidity_2m.slice(hi,e);
- return`<div class="wdet"><p class="sm" style="margin:10px 0 6px">Relative Luftfeuchte und Taupunkt (TP). Nächste 24 Std.: ${nf(minv(rs))} bis ${nf(maxv(rs))} %. Liegt die Temperatur kaum über dem Taupunkt, droht Nebel oder Reif.</p><div class="wst hst">${c.join('')}</div></div>`}
-
 /* Sichtweite 24 Stunden */
 const visc=v=>v==null?['–','#d5dde8','–']:v<1000?['Nebel','#8392a8','Nebel']:v<5000?['Dunst oder Nebelschwaden','#aab6c8','Dunst']:v<10000?['eingeschränkte Sicht','#c9d3e0','eingeschränkt']:v<20000?['mäßige Fernsicht','#9fd3ff','mäßig']:v<40000?['gute Fernsicht','#5aa9ff','gut']:['sehr gute Fernsicht','#2f7bff','sehr gut'];
-function visDet(h,hi){if(!VOPEN||!h.visibility)return'';const e=Math.min(h.time.length,hi+24),c=[];
- for(let i=hi;i<e;i++){const v=h.visibility[i],k=visc(v),km2=v==null?null:v/1000;
-  c.push(`<div><span>${i===hi?'Jetzt':h.time[i].slice(11,13)+' Uhr'}</span>${icon(h.weather_code[i],h.is_day?.[i]??1)}<b>${km2==null?'–':km2>=10?nf(km2):nf(km2,1)}<small style="font-weight:600"> km</small></b><div class="hb vb"><i style="height:${Math.max(4,Math.min(100,(km2||0)/50*100))}%;background:${k[1]}"></i></div><small>${k[2]}</small></div>`)}
- const vs=h.visibility.slice(hi,e),mi=vs.indexOf(minv(vs)),fogH=vs.filter(v=>v!=null&&v<1000).length;
- return`<div class="wdet"><p class="sm" style="margin:10px 0 6px">Sichtweite in km (Modellwert, Balken bis 50 km). Geringste Sicht: <b style="color:var(--ink)">${nf(vs[mi]/1000,1)} km</b> um ${h.time[hi+mi].slice(11,16)} Uhr${fogH?` · Nebel in ${fogH} Stunde${fogH>1?'n':''}`:''}.</p><div class="wst hst">${c.join('')}</div></div>`}
-
 /* UV-Index 24 Stunden */
 const uvcol=u=>u==null?'#d5dde8':u<3?'#3ccf6e':u<6?'#ffd23f':u<8?'#ff8a3d':u<11?'#e8352f':'#a14bd8';
 const uvtip=u=>u==null||u<3?'kein Schutz nötig':u<6?'Sonnenschutz empfohlen':u<8?'Schutz nötig, mittags Schatten':u<11?'unbedingt schützen':'Aufenthalt im Freien meiden';
-function uvDet(h,hi){if(!UOPEN||!h.uv_index)return'';const e=Math.min(h.time.length,hi+24),c=[];
+/* Aufklappbare Stundenwerte als Zeilen */
+const chip=(t,bg,fg)=>`<i class="chp" style="background:${bg};color:${fg||'#0d1520'}">${t}</i>`;
+const bar=(p,col)=>`<div class="tb2"><i style="width:${Math.max(3,Math.min(100,p||0))}%;background:${col}"></i></div>`;
+const hlab=(h,i,hi)=>i===hi?'Jetzt':h.time[i].slice(11,13)+':00';
+function rowsH(list,intro){return`<div class="wdet"><p class="sm" style="margin:10px 0 6px">${intro}</p><div class="trs">${list.map(r=>`<div class="tr2${r.mk?' mk':''}"><span>${r.t}</span><span class="ri">${r.ic||''}</span>${r.bar}<b>${r.v}</b><span class="rc">${r.c||''}</span></div>`).join('')}</div></div>`}
+function windDet(h,hi){if(!WOPEN)return'';const e=Math.min(h.time.length,hi+24),gm=maxv(h.wind_gusts_10m.slice(hi,e))||1,L2=[];
+ for(let i=hi;i<e;i++){const d=h.wind_direction_10m[i],v=h.wind_speed_10m[i],g=h.wind_gusts_10m[i],b=bft(v||0);
+  L2.push({t:hlab(h,i,hi),ic:`<svg viewBox="-12 -12 24 24" width="24" height="24" aria-label="aus ${esc(DIRL[dirn(d)]||'')}"><g transform="rotate(${((d??0)+180)%360})"><path d="M0,-9 L5,5 L0,2 L-5,5Z" fill="var(--ink)"/></g></svg>`,bar:bar(v/gm*100,BCOL[b]),v:`${nf(v)} km/h`,c:`${chip(b+' Bft',BCOL[b])}<small>${dirn(d)} · Böen <em style="color:#ff4d6d;font-style:normal;font-weight:700">${nf(g)}</em></small>`,mk:g===gm})}
+ const mi=h.wind_gusts_10m.slice(hi,e).indexOf(gm);
+ return rowsH(L2,`Wind pro Stunde, Pfeil zeigt, wohin der Wind weht. Stärkste Böe: <b style="color:var(--ink)">${nf(gm)} km/h</b> um ${h.time[hi+mi].slice(11,16)} Uhr.`)}
+function feelDet(h,hi){if(!FOPEN)return'';const e=Math.min(h.time.length,hi+24),L2=[];let mxC=0,mxI=hi;
+ for(let i=hi;i<e;i++){const t=h.temperature_2m[i],ap=h.apparent_temperature[i],eff=Math.max(0,t-ap),k=CHL.find(x=>eff<x[0]);if(eff>mxC){mxC=eff;mxI=i}
+  L2.push({t:hlab(h,i,hi),ic:icon(h.weather_code[i],h.is_day?.[i]??1),bar:bar(eff/15*100,k[2]),v:`<span class="tc2" style="background:${tcol(ap)}">${nf(ap,1)}°</span>`,c:`${chip(eff>=.5?'−'+nf(eff,0)+'°':'0°',k[2],eff>=8?'#fff':'#0d1520')}<small>${k[1]} · Temp. ${nf(t,0)}°</small>`})}
+ return rowsH(L2,`Gefühlte Temperatur und Chill-Effekt, also wie viel kälter es sich durch Wind und Feuchte anfühlt. Am stärksten um ${h.time[mxI].slice(11,16)} Uhr: <b style="color:var(--ink)">−${nf(mxC,0)}°</b>.`)}
+function humDet(h,hi){if(!HOPEN)return'';const e=Math.min(h.time.length,hi+24),L2=[];
+ for(let i=hi;i<e;i++){const rh=h.relative_humidity_2m[i],dp=h.dew_point_2m?.[i],t=h.temperature_2m[i],k=dpc(dp),fog=t!=null&&dp!=null&&t-dp<1.5&&rh>=95;
+  L2.push({t:hlab(h,i,hi),bar:bar(rh,'#2bb3a3'),v:`${nf(rh)} %`,c:`${chip(k[0],k[1])}<small>TP ${nf(dp,1)}°${fog?' · Nebelgefahr':''}</small>`,mk:fog})}
+ const rs=h.relative_humidity_2m.slice(hi,e);
+ return rowsH(L2,`Relative Luftfeuchte und Taupunkt (TP). Nächste 24 Std.: ${nf(minv(rs))} bis ${nf(maxv(rs))} %. Liegt die Temperatur kaum über dem Taupunkt, droht Nebel oder Reif.`)}
+function visDet(h,hi){if(!VOPEN||!h.visibility)return'';const e=Math.min(h.time.length,hi+24),L2=[];
+ for(let i=hi;i<e;i++){const v=h.visibility[i],k=visc(v),k2=v==null?null:v/1000;
+  L2.push({t:hlab(h,i,hi),ic:icon(h.weather_code[i],h.is_day?.[i]??1),bar:bar((k2||0)/50*100,k[1]),v:`${k2==null?'–':k2>=10?nf(k2):nf(k2,1)} km`,c:chip(k[2],k[1],v!=null&&v>=20000?'#fff':'#0d1520'),mk:v!=null&&v<1000})}
+ const vs=h.visibility.slice(hi,e),mi=vs.indexOf(minv(vs)),fogH=vs.filter(v=>v!=null&&v<1000).length;
+ return rowsH(L2,`Sichtweite in km (Modellwert, Balken bis 50 km). Geringste Sicht: <b style="color:var(--ink)">${nf(vs[mi]/1000,1)} km</b> um ${h.time[hi+mi].slice(11,16)} Uhr${fogH?` · Nebel in ${fogH} Stunde${fogH>1?'n':''}`:''}.`)}
+function uvDet(h,hi){if(!UOPEN||!h.uv_index)return'';const e=Math.min(h.time.length,hi+24),L2=[];
  for(let i=hi;i<e;i++){const u=h.uv_index[i];
-  c.push(`<div><span>${i===hi?'Jetzt':h.time[i].slice(11,13)+' Uhr'}</span>${icon(h.weather_code[i],h.is_day?.[i]??1)}<b>${nf(u,1)}</b><div class="hb"><i style="height:${Math.max(4,Math.min(100,(u||0)/11*100))}%;background:${uvcol(u)}"></i></div><i style="background:${uvcol(u)};color:${(u||0)>=8?'#fff':'#0d1520'}">${uvc(u)}</i></div>`)}
+  L2.push({t:hlab(h,i,hi),ic:icon(h.weather_code[i],h.is_day?.[i]??1),bar:bar((u||0)/11*100,uvcol(u)),v:nf(u,1),c:chip(uvc(u),uvcol(u),(u||0)>=8?'#fff':'#0d1520')})}
  const us=h.uv_index.slice(hi,e),mx=maxv(us),mi=us.indexOf(mx),hr=us.map((u,k)=>u>=3?k:null).filter(k=>k!=null);
  const prot=hr.length?`Schutz nötig von ${h.time[hi+hr[0]].slice(11,16)} bis ${h.time[hi+hr[hr.length-1]].slice(11,13)}:59 Uhr`:'In den nächsten 24 Stunden ist kein Sonnenschutz nötig';
- return`<div class="wdet"><p class="sm" style="margin:10px 0 6px">${prot}. Höchstwert <b style="color:var(--ink)">${nf(mx,1)}</b>${mx>0?' um '+h.time[hi+mi].slice(11,16)+' Uhr':''}: ${uvtip(mx)}.</p><div class="wst hst">${c.join('')}</div></div>`}
+ return rowsH(L2,`${prot}. Höchstwert <b style="color:var(--ink)">${nf(mx,1)}</b>${mx>0?' um '+h.time[hi+mi].slice(11,16)+' Uhr':''}: ${uvtip(mx)}.`)}
 /* Detailkarten */
 function renderDetails(){
  const c=F.current,h=F.hourly,d=F.daily,hi=F.hi,ti=F.ti,H=k=>h[k]?.[hi];
@@ -1028,7 +1029,7 @@ async function loadSki(){
 $('#ski').addEventListener('click',e=>{const b=e.target.closest('button[data-pl]');if(!b)return;const ph=b.closest('.cam').querySelector('.ph');ph.outerHTML=`<div class="ph"><iframe src="${esc(b.dataset.pl)}" title="Zeitraffer" allow="fullscreen" loading="lazy"></iframe></div>`;b.remove()});
 
 /* Wassertemperaturen */
-let WM=null,TOPEN=false;
+let WM=null,TOPEN=false,SOPEN=false;
 async function loadWater(){
  const box=$('#wa-b'),g=GEN;WM=null;
  if(!L.sea){box.innerHTML=`<div class="card"><h3>Seen und Flüsse in der Nähe</h3><p class="mut">Für Seen und Flüsse habe ich keinen Datendienst gefunden, den die App direkt abrufen kann. Die gemessenen Wassertemperaturen der Behörden findest du hier:</p><ul class="wl">${(L.lakes||[]).map(x=>`<li><a href="${esc(x[1])}" target="_blank" rel="noopener">${esc(x[0])}</a></li>`).join('')}</ul></div>`;return}
@@ -1036,18 +1037,23 @@ async function loadWater(){
  try{const mq=hv=>getJSON('https://marine-api.open-meteo.com/v1/marine?'+new URLSearchParams({latitude:L.sea[0],longitude:L.sea[1],timezone:L.tz,past_days:7,forecast_days:7,current:'sea_surface_temperature,wave_height,wave_direction,wave_period',hourly:hv}));const HVm='sea_surface_temperature,wave_height,wave_period,wave_direction,swell_wave_height,wind_wave_height';let j;try{j=await mq(HVm+',sea_level_height_msl')}catch(x){if(x.message==='stale')throw x;j=await mq(HVm)}
   if(g!==GEN)return;WM=j;renderWater()}catch(e){if(e.message==='stale')return;console.error(e);box.innerHTML=`<p class="mut">Meeresdaten konnten nicht geladen werden (${esc(e.message)}).</p>`}
 }
+function seaDet(h,hi){if(!SOPEN)return'';const e=Math.min(h.time.length,hi+24),wm=maxv(h.wave_height.slice(hi,e))||1,L2=[];
+ for(let i=hi;i<e;i++){const t=h.sea_surface_temperature[i],w=h.wave_height[i],d=h.wave_direction[i];
+  L2.push({t:hlab(h,i,hi),ic:`<svg viewBox="-12 -12 24 24" width="22" height="22" aria-hidden="true"><g transform="rotate(${((d??0)+180)%360})"><path d="M0,-9 L5,5 L0,2 L-5,5Z" fill="#1c8ef2"/></g></svg>`,bar:bar(w/wm*100,'#1c8ef2'),v:`<span class="tc2" style="background:${tcol(t)}">${nf(t,1)}°</span>`,c:`${chip(nf(w,1)+' m','#cfe8ff')}<small>Wellen aus ${dirn(d)}</small>`})}
+ return rowsH(L2,'Meerestemperatur, Wellenhöhe (Balken) und Wellenrichtung pro Stunde für die nächsten 24 Stunden.')}
 function renderWater(){
  if(!WM)return;const c=WM.current||{},h=WM.hourly,T=h.time,now=(c.time||'').slice(0,13)+':00';let hi=T.indexOf(now);if(hi<0)hi=Math.max(0,T.findIndex(t=>t>=now));
  const sst=c.sea_surface_temperature??h.sea_surface_temperature[hi],air=F?F.current.temperature_2m:null,d7=sst!=null&&h.sea_surface_temperature[hi-168]!=null?sst-h.sea_surface_temperature[hi-168]:null;
  const wh=c.wave_height??h.wave_height[hi],wd=c.wave_direction??h.wave_direction[hi],wp=c.wave_period??h.wave_period[hi];
  const feel=sst==null?'':sst<12?'sehr kalt, nur mit Neoprenanzug':sst<17?'kalt, kurzes Bad für Abgehärtete':sst<20?'erfrischend':sst<24?'angenehm zum Baden':'warm';
  const sea=wh==null?'':wh<.1?'spiegelglatt':wh<.5?'ruhig':wh<1.25?'leicht bewegt':wh<2.5?'mäßig bewegt':wh<4?'grob':'sehr grob';
- $('#wa-b').innerHTML=`<div class="two"><div class="card"><h3>Meerestemperatur · ${esc(L.seaName)}</h3><div class="snow-now"><b style="color:#1c8ef2">${tf(sst,1)}</b><span class="mut">${esc(feel)}</span></div><div class="pf" style="margin-top:10px"><div><span>Änderung 7 Tage</span><b>${d7!=null?sg(d7,1)+'°':'–'}</b></div><div><span>Luft jetzt</span><b>${tf(air,1)}</b></div><div><span>Wellenhöhe</span><b>${nf(wh,1)} m</b><small>${sea}</small></div><div><span>Wellen</span><b>${nf(wp,0)} s</b><small>aus ${esc(DIRL[dirn(wd)]||'–')}</small></div></div><div class="chart" id="c-sst" style="margin-top:10px"></div><p class="sm">Letzte 7 und nächste 7 Tage, Meeresoberfläche vor der Küste.</p></div>
+ $('#wa-b').innerHTML=`<div class="two"><div class="card scard" id="scard" role="button" tabindex="0" aria-expanded="${SOPEN}"><h3 style="display:flex;justify-content:space-between">Meerestemperatur · ${esc(L.seaName)} <b class="wtg">${SOPEN?'▴':'▾'}</b></h3><div class="snow-now"><b style="color:#1c8ef2">${tf(sst,1)}</b><span class="mut">${esc(feel)}</span></div><div class="pf" style="margin-top:10px"><div><span>Änderung 7 Tage</span><b>${d7!=null?sg(d7,1)+'°':'–'}</b></div><div><span>Luft jetzt</span><b>${tf(air,1)}</b></div><div><span>Wellenhöhe</span><b>${nf(wh,1)} m</b><small>${sea}</small></div><div><span>Wellen</span><b>${nf(wp,0)} s</b><small>aus ${esc(DIRL[dirn(wd)]||'–')}</small></div></div><div class="chart" id="c-sst" style="margin-top:10px"></div><p class="sm">Letzte 7 und nächste 7 Tage, Meeresoberfläche vor der Küste.</p>${seaDet(h,hi)}<p class="sm wh">${SOPEN?'Tippen zum Schließen':'Tippen für die Werte pro Stunde'}</p></div>
   <div class="card"><h3>Wellen</h3><div class="lg"><span><i style="background:#1c8ef2"></i>Wellenhöhe gesamt</span><span><i style="background:#0b4f9c"></i>Dünung</span><span><i style="background:#7fb6ff"></i>Windsee</span></div><div class="chart" id="c-wav"></div></div></div>${h.sea_level_height_msl?`<div class="card tcard" id="tcard" role="button" tabindex="0" aria-expanded="${TOPEN}" style="margin-top:12px"><h3 style="display:flex;justify-content:space-between">Ebbe &amp; Flut <b class="wtg">${TOPEN?'▴':'▾'}</b></h3><p class="sm mut" id="td-t"></p><div class="tdx" id="td-x"></div><div class="lg"><span><i style="background:#0b4f9c"></i>Wasserstand zum mittleren Meeresniveau</span><span><i style="background:#ff6b2c"></i>Hoch- und Niedrigwasser</span></div><div class="chart" id="c-tide"></div><p class="sm mut">Modellwert (Copernicus/Météo-France, ca. 8 km Raster) inklusive Luftdruckeffekt. Kein Ersatz für amtliche Gezeitentafeln, nicht für die Navigation geeignet.</p><div id="td-d"></div><p class="sm wh">${TOPEN?'Tippen zum Schließen':'Tippen für die Wasserhöhe pro Stunde'}</p></div>`:''}`;
  const s=Math.max(0,hi-168),TT=T.slice(s),n=TT.length,S=k=>(h[k]||[]).slice(s);
  const base={n,now:hi-s,vlines:TT.map((t,i)=>t.slice(11,13)==='00'?i:null).filter(v=>v!=null),tick:i=>{const t=pd(TT[i]);return t.getHours()===0&&t.getDay()%2===0?`${WD[t.getDay()]} ${t.getDate()}.`:null},tickGap:44,tipTitle:i=>{const t=pd(TT[i]);return`${WD[t.getDay()]} ${t.getDate()}.${t.getMonth()+1}. ${pad(t.getHours())}:00`}};
  chart($('#c-sst'),{...base,h:170,label:'Meerestemperatur',axes:[{fmt:v=>nf(v,v%1?1:0)+'°',ticks:3}],series:[{y:S('sea_surface_temperature'),color:'#1c8ef2',w:2.5,name:'Wasser',fmt:v=>nf(v,1)+'°'}]});
 
+ {const sc=$('#scard');if(sc){const tg=()=>{SOPEN=!SOPEN;renderWater()};sc.addEventListener('click',e=>{if(e.target.closest('.chart'))return;tg()});sc.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tg();$('#scard').focus()}})}}
  if(h.sea_level_height_msl){const SL=h.sea_level_height_msl,a=Math.max(0,hi-12),b=Math.min(SL.length,hi+73),Y=SL.slice(a,b),TT2=T.slice(a,b),n2=Y.length,ex=[];
   for(let i=1;i<SL.length-1;i++){const p=SL[i-1],c2=SL[i],q=SL[i+1];if(p==null||c2==null||q==null)continue;const hiE=c2>p&&c2>=q,loE=c2<p&&c2<=q;if(!hiE&&!loE)continue;const den=p-2*c2+q,off=den?(p-q)/(2*den):0,v=c2-(p-q)*off/4;ex.push({i,hi:hiE,t:new Date(+pd(T[i])+off*36e5),v})}
   const nowT=pd(c.time||T[hi]),up=ex.filter(x=>x.t>nowT).slice(0,8),now2=SL[hi],nxt=up[0],rising=nxt?nxt.hi:SL[hi+1]>now2;
