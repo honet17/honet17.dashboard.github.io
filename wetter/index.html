@@ -352,6 +352,7 @@ td.n{font-weight:800;white-space:nowrap}
 <section id="wasser" class="tabp"><div class="wrap">
  <h2>Wassertemperatur</h2>
  <p class="lead" id="wa-l">Meerestemperatur und Wellen an der Küste, Seen und Flüsse im Binnenland.</p>
+ <div id="wa-p"></div>
  <div id="wa-b"></div>
  <div id="wa-h"></div>
 </div></section>
@@ -1133,6 +1134,31 @@ function renderSST(){
  const step=k=>{const q=pd($('#sdate').value);q.setDate(q.getDate()+k);show(ymd(q))};$('#sprev').onclick=()=>step(-1);$('#snext').onclick=()=>step(1);
 }
 
+/* Pegel Donau (PEGELONLINE, WSV) – nur Passau */
+const PO='https://www.pegelonline.wsv.de/webservices/rest-api/v2/stations/';
+const PST=[{u:'9f12c405-35ac-4d90-9b7b-023be355867e',n:'Passau Donau',km:'2226,7',main:1},{u:'33ceb441-23bc-4ca6-9fcd-ac35d41ef117',n:'Passau Ilzstadt',km:'2225,2'},{u:'c389c9e2-a5d8-4104-a4cf-510ade44f143',n:'Achleiten (nach Inn-Mündung)',km:'2223,1'}];
+const PSTATE={low:['niedrig','#ffb347'],normal:['normal','#3ccf6e'],high:['hoch','#e8352f'],unknown:['–','#d5dde8'],commented:['–','#d5dde8'],'out-dated':['veraltet','#d5dde8']};
+async function loadPegel(){
+ const box=$('#wa-p');if(L.id!=='pa'){box.innerHTML='';return}const g=GEN;box.innerHTML='<p class="sm mut">Pegelstände werden geladen …</p>';
+ try{const cur=await Promise.all(PST.map(s2=>fetch(PO+s2.u+'/W.json?includeCurrentMeasurement=true&includeCharacteristicValues=true').then(r=>r.ok?r.json():null).catch(()=>null)));
+  const ms=await fetch(PO+PST[0].u+'/W/measurements.json?start=P3D').then(r=>r.ok?r.json():[]).catch(()=>[]);
+  const wt=await fetch(PO+PST[0].u+'/WT.json?includeCurrentMeasurement=true').then(r=>r.ok?r.json():null).catch(()=>null);
+  if(g!==GEN)return;if(!cur[0]||!cur[0].currentMeasurement)throw new Error('keine aktuellen Messwerte');
+  const c0=cur[0].currentMeasurement,cv=cur[0].characteristicValues||[],ch=k=>{const x=cv.find(q=>q.shortname===k);return x?x.value:null};
+  const st=PSTATE[c0.stateMnwMhw]||PSTATE.unknown,ts=new Date(c0.timestamp);
+  const M=(Array.isArray(ms)?ms:[]).filter(m=>m.value!=null);const tAgo=(+ts)-3*36e5,old=M.filter(m=>+new Date(m.timestamp)<=tAgo).pop(),d3=old?c0.value-old.value:null;
+  const hr=M.filter(m=>new Date(m.timestamp).getMinutes()===0),T=hr.map(m=>new Date(m.timestamp)),V=hr.map(m=>m.value);
+  box.innerHTML=`<div class="card" style="margin-bottom:12px"><h3 style="display:flex;justify-content:space-between">Pegel Donau in Passau <span class="chp" style="background:${st[1]};align-self:center">${st[0]}</span></h3>
+   <div class="snow-now"><b style="color:#0b4f9c">${nf(c0.value)} cm</b><span class="mut">Pegel Passau Donau (km ${PST[0].km}) · ${pad(ts.getHours())}:${pad(ts.getMinutes())} Uhr</span></div>
+   <div class="pf" style="margin-top:10px"><div><span>Änderung 3 Std.</span><b>${d3!=null?sg(d3,0)+' cm':'–'}</b><small>${d3==null?'':d3>2?'steigend':d3<-2?'fallend':'gleichbleibend'}</small></div>${wt&&wt.currentMeasurement?`<div><span>Wassertemperatur</span><b>${tf(wt.currentMeasurement.value,1)}</b><small>Donau</small></div>`:''}${ch('MW')!=null?`<div><span>Mittelwasser (MW)</span><b>${nf(ch('MW'))} cm</b></div>`:''}${ch('MHW')!=null?`<div><span>Mittleres Hochwasser</span><b>${nf(ch('MHW'))} cm</b></div>`:''}</div>
+   <div class="chart" id="c-pegel" style="margin-top:10px"></div>
+   <div class="trs" style="margin-top:8px">${PST.slice(1).map((s2,k)=>{const c=cur[k+1]&&cur[k+1].currentMeasurement;const s3=c?(PSTATE[c.stateMnwMhw]||PSTATE.unknown):PSTATE.unknown;return`<div class="tr" style="grid-template-columns:minmax(0,1fr) 5em 5.5em"><span style="color:var(--ink)">${esc(s2.n)}<small style="display:block">Donau-km ${s2.km}</small></span><b>${c?nf(c.value)+' cm':'–'}</b><small>${c?chip(s3[0],s3[1]):''}</small></div>`}).join('')}</div>
+   <p class="sm mut">Messwerte: Wasserstraßen- und Schifffahrtsverwaltung des Bundes (PEGELONLINE), alle 15 Minuten. Der Inn wird dort nicht erfasst; aktuelle Inn-Pegel gibt es beim <a href="https://www.hnd.bayern.de/pegel" style="color:inherit">Hochwassernachrichtendienst Bayern</a>. Der Pegel Achleiten liegt unterhalb der Inn-Mündung und zeigt Donau und Inn gemeinsam.</p></div>`;
+  if(V.length>2)chart($('#c-pegel'),{n:V.length,h:190,now:V.length-1,label:'Pegel Passau Donau, letzte 3 Tage',vlines:T.map((t,i)=>t.getHours()===0?i:null).filter(v=>v!=null),tick:i=>{const t=T[i];return t.getHours()===0?{t:`${WD[t.getDay()]} ${t.getDate()}.`,p:1}:t.getHours()===12?'12':null},tickGap:30,tipTitle:i=>{const t=T[i];return`${WD[t.getDay()]} ${t.getDate()}.${t.getMonth()+1}. ${pad(t.getHours())}:00`},
+   axes:[{fmt:v=>nf(v)}],hlines:[ch('MW')!=null?{v:ch('MW'),label:'MW',color:'rgba(130,150,180,.8)'}:null].filter(Boolean),series:[{type:'area',y:V,color:'#0b4f9c',op:.12,noTip:1},{y:V,color:'#0b4f9c',w:2.5,name:'Wasserstand',fmt:v=>nf(v)+' cm'}]});
+ }catch(e){if(g!==GEN)return;console.error(e);box.innerHTML=`<div class="card" style="margin-bottom:12px"><p class="mut">Die Pegelstände konnten nicht geladen werden (${esc(e.message)}). Aktuelle Werte gibt es bei <a href="https://www.pegelonline.wsv.de/" style="color:inherit">PEGELONLINE</a>.</p></div>`}
+}
+
 /* Klimaarchiv */
 async function loadArchive(){
  const pe=$('#arch-p');
@@ -1297,7 +1323,7 @@ function renderYear(y){
 /* Steuerung */
 for(const b of document.querySelectorAll('.seg button'))b.addEventListener('click',()=>{RANGE=+b.dataset.r;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));try{localStorage.setItem('pk-range',RANGE)}catch(e){}if(F)renderHourly()});
 try{const r=+localStorage.getItem('pk-range');if([12,48,168,999].includes(r)){RANGE=r;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.r===r))}}catch(e){}
-function refresh(){loadForecast();loadModels();loadEns();loadAir();loadWarn();loadSnow();loadClaef();loadCams();loadSki();loadWater();loadSST()}
+function refresh(){loadForecast();loadModels();loadEns();loadAir();loadWarn();loadSnow();loadClaef();loadCams();loadSki();loadWater();loadSST();loadPegel()}
 function radarSrc(){return'https://embed.windy.com/embed2.html?'+new URLSearchParams({lat:L.lat.toFixed(3),lon:L.lon.toFixed(3),detailLat:L.lat.toFixed(3),detailLon:L.lon.toFixed(3),width:650,height:450,zoom:8,level:'surface',overlay:'radar',product:'radar',menu:'',message:'true',marker:'true',calendar:'now',pressure:'',type:'map',location:'coordinates',detail:'',metricWind:'km/h',metricTemp:'°C',radarRange:'-1'}).toString()}
 function showLoc(){$('#schnee').hidden=!!L.noSnow;if(typeof TAB!=='undefined'&&TAB==='schnee'&&L.noSnow)showTab('jetzt');const rf=$('#radar-f'),rs=radarSrc();if(rf.getAttribute('src')!==rs)rf.setAttribute('src',rs);$('#radar-l').href=`https://www.windy.com/-Wetterradar-radar?radar,${L.lat.toFixed(3)},${L.lon.toFixed(3)},8`;document.querySelectorAll('.lnm').forEach(e=>e.textContent=L.name);document.querySelectorAll('.lel').forEach(e=>e.textContent=nf(L.el));document.title='Wetter '+L.name;
  $('#locs').innerHTML=LOCS.map(x=>`<button type="button" data-id="${x.id}" aria-current="${x===L}"><span>${esc(x.name)}<small>${esc(x.land)} · ${nf(x.el)} m</small></span></button>`).join('')}
@@ -1305,7 +1331,7 @@ function setLoc(id){const n=LOCS.find(x=>x.id===id);closeSheet();if(!n||n===L)re
  F=A=M=E=AQ=null;for(const k in errs)delete errs[k];setErr('','');$('#warn').innerHTML='';$('#nc').hidden=true;$('#strip').innerHTML='';$('#det').innerHTML='';$('#days').innerHTML='';
  ['#c-t','#c-c','#c-w','#c-p','#c-mod','#c-modp','#c-ens','#c-ensp','#c-aq'].forEach(s=>{$(s).innerHTML=''});$('#aq').innerHTML='';$('#pol').innerHTML='';
  $('#arch').hidden=true;$('#arch-p').hidden=false;$('#arch-p').textContent='Klimadaten werden geladen …';$('#dsel').value='';$('#n-t').textContent='–°';$('#n-c').textContent='Wetterdaten werden geladen';$('#n-f').textContent='';$('#n-s').textContent='';$('#n-ic').innerHTML='';
- showLoc();window.scrollTo(0,0);$('#sn-st').innerHTML='<h3>Gemessene Schneehöhe</h3><p class="mut sm">Messdaten werden geladen …</p>';$('#c-sn').innerHTML='';$('#sn-sum').textContent='';$('#sn-cl').hidden=true;$('#sn-en').hidden=true;loadForecast().then(()=>loadArchive());loadModels();loadEns();loadAir();loadWarn();loadSnow();loadClaef();loadCams();loadSki();loadWater();loadSST()}
+ showLoc();window.scrollTo(0,0);$('#sn-st').innerHTML='<h3>Gemessene Schneehöhe</h3><p class="mut sm">Messdaten werden geladen …</p>';$('#c-sn').innerHTML='';$('#sn-sum').textContent='';$('#sn-cl').hidden=true;$('#sn-en').hidden=true;loadForecast().then(()=>loadArchive());loadModels();loadEns();loadAir();loadWarn();loadSnow();loadClaef();loadCams();loadSki();loadWater();loadSST();loadPegel()}
 const sheet=$('#sheet');let lastFocus=null;
 function closeSheet(){sheet.hidden=true;if(lastFocus)lastFocus.focus()}
 $('#gear').addEventListener('click',()=>{lastFocus=$('#gear');sheet.hidden=false;const c=sheet.querySelector('[aria-current=true]');(c||sheet.querySelector('button')).focus()});
@@ -1337,13 +1363,13 @@ document.addEventListener('click',e=>{if(!morem.hidden&&!e.target.closest('#more
 
 {let t=(location.hash.match(/^#tab-(\w+)/)||[])[1];if(!t)try{t=sessionStorage.getItem('pk-tab')}catch(e){}showTab(t||'jetzt',true)}
 
-$('#keyf').addEventListener('submit',e=>{e.preventDefault();try{localStorage.setItem('pk-wkey',$('#keyi').value.trim())}catch(x){}closeSheet();loadCams();loadSki();loadWater();loadSST()});
+$('#keyf').addEventListener('submit',e=>{e.preventDefault();try{localStorage.setItem('pk-wkey',$('#keyi').value.trim())}catch(x){}closeSheet();loadCams();loadSki();loadWater();loadSST();loadPegel()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sheet.hidden)closeSheet()});
 showLoc();
 $('#rf').addEventListener('click',refresh);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&loadedAt&&Date.now()-loadedAt>5*60e3)refresh()});
 setInterval(()=>{if(!document.hidden)refresh()},10*60e3);
-loadForecast().then(()=>loadArchive());loadModels();loadEns();loadAir();loadWarn();loadSnow();loadClaef();loadCams();loadSki();loadWater();loadSST();
+loadForecast().then(()=>loadArchive());loadModels();loadEns();loadAir();loadWarn();loadSnow();loadClaef();loadCams();loadSki();loadWater();loadSST();loadPegel();
 }
 </script>
 </body>
