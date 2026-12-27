@@ -163,13 +163,13 @@ body{padding-bottom:calc(env(safe-area-inset-bottom) + 96px)}
 .sband{position:relative;height:14px;border-radius:7px;overflow:hidden;margin-top:12px;background:#1b2550}
 .sband i{position:absolute;top:0;bottom:0}.sband b{position:absolute;top:-2px;bottom:-2px;width:3px;margin-left:-1.5px;background:var(--hot);border-radius:2px;box-shadow:0 0 0 2px var(--card)}
 .sax{display:flex;justify-content:space-between;font-size:11px;color:var(--mut);margin-top:3px}
-.srows{display:grid;gap:2px}
+.srows{display:grid;gap:2px}.srows[hidden]{display:none}
 .srow{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;padding:5px 8px;border-radius:10px;font-size:15px;color:var(--ink);font-weight:600}
 .srow small{display:block;font-size:12px;color:var(--mut);font-weight:500}
 .srow b{font-size:16px;white-space:nowrap}
 .srow.key{background:var(--bg)}.srow.key b{font-size:19px}
 #det{grid-auto-flow:dense}
-.wcard,.pcard,.fcard,.hcard,.vcard,.ucard,.tcard,.scard{cursor:pointer}.ucard.open{grid-column:1/-1}.vcard.open{grid-column:1/-1}.hst .ic{width:30px;height:30px}.hcard.open{grid-column:1/-1}
+.sun,.wcard,.pcard,.fcard,.hcard,.vcard,.ucard,.tcard,.scard{cursor:pointer}.ucard.open{grid-column:1/-1}.vcard.open{grid-column:1/-1}.hst .ic{width:30px;height:30px}.hcard.open{grid-column:1/-1}
 .hst div{width:76px}.hst .hb{width:14px;height:44px;border-radius:7px;background:var(--line);display:flex;align-items:flex-end;overflow:hidden;margin:2px 0}.hst .hb i{display:block;width:100%;background:#2bb3a3;border-radius:7px;padding:0}
 .eh{display:flex;justify-content:space-between;align-items:center;width:100%;font:inherit;font-size:16px;font-weight:700;color:var(--ink);background:var(--bg);border:0;border-radius:12px;padding:10px 12px;margin:14px 0 6px;min-height:44px;cursor:pointer;text-align:left}.eh b{color:var(--mut);margin-left:8px}.fcard.open{grid-column:1/-1}
 .fst div{width:78px}.fst .tc{display:inline-block;min-width:46px;padding:1px 5px;border-radius:7px;font-weight:800;color:#0d1520;font-size:13px}.wcard.open{grid-column:1/-1}.wtg{color:var(--mut);margin-left:4px}.wh{margin:8px 0 0!important;text-align:right}
@@ -655,8 +655,8 @@ function sunCard(c,d,ti){
  const rng=(a,b)=>a&&b?`${tdt(a)}–${tdt(b)}`:'–';
  const rows=[['first','Erstes Licht',tdt(d6),'Beginn der bürgerlichen Dämmerung'],['blue','Blaue Stunde',rng(d6,d4),'Sonne 6° bis 4° unter dem Horizont'],['up','Sonnenaufgang',hm(sr),srA!=null?dirDe(srA):''],['gold','Goldene Stunde',rng(d4,g6),'weiches, warmes Licht'],['noon','Höchststand',tdt(S.noon),`Sonnenhöhe ${nf(S.alt)}°`],['gold','Goldene Stunde',rng(h6,e4),'weiches, warmes Licht'],['down','Sonnenuntergang',hm(ss),ssA!=null?dirDe(ssA):''],['blue','Blaue Stunde',rng(e4,e6),'tiefblauer Himmel'],['last','Letztes Licht',tdt(e6),'Ende der bürgerlichen Dämmerung']];
  const dlt=dl?Math.floor(dl/3600)+' h '+pad(Math.round(dl%3600/60))+' min':'–';
- return`<div class="card dt sun"><h3>Sonne <span>Tageslänge ${dlt}</span></h3><div class="sunw"><div>${arc}${band}<p>${dl&&dly?`${dl-dly>=0?'+':'−'}${Math.floor(Math.abs(dl-dly)/60)} min ${pad(Math.round(Math.abs(dl-dly)%60))} s Tageslicht im Vergleich zu gestern<br>`:''}Sonnenschein heute ${nf((d.sunshine_duration?.[ti]||0)/3600,1)} h${d.shortwave_radiation_sum?` · Einstrahlung ${nf(d.shortwave_radiation_sum[ti],1)} MJ/m²`:''}</p></div>
-  <div class="srows">${rows.map(r=>`<div class="srow${r[0]==='up'||r[0]==='down'?' key':''}">${sunIco(r[0])}<span>${r[1]}${r[3]?`<small>${r[3]}</small>`:''}</span><b>${esc(r[2])}</b></div>`).join('')}</div></div><div class="secw"><button type="button" class="eh" data-e="s" aria-expanded="${SEOPEN}">Nächste Sonnenfinsternisse<b>${SEOPEN?'▴':'▾'}</b></button><div class="ebody"${SEOPEN?'':' hidden'}><div id="secl" class="erows sec2"><p class="sm">Wird berechnet …</p></div><p class="sm">Nur Finsternisse, die am Ort zu sehen sind. Bedeckung = verdeckter Anteil der Sonnenscheibe. Niemals ohne zertifizierte Finsternisbrille in die Sonne schauen.</p></div></div></div>`;
+ return`<div class="card dt sun" id="sucard" role="button" tabindex="0" aria-expanded="${SUOPEN}"><h3>Sonne <span>Tageslänge ${dlt} <b class="wtg">${SUOPEN?'▴':'▾'}</b></span></h3><div class="sunw"><div>${arc}${band}<p>${dl&&dly?`${dl-dly>=0?'+':'−'}${Math.floor(Math.abs(dl-dly)/60)} min ${pad(Math.round(Math.abs(dl-dly)%60))} s Tageslicht im Vergleich zu gestern<br>`:''}Sonnenschein heute ${nf((d.sunshine_duration?.[ti]||0)/3600,1)} h${d.shortwave_radiation_sum?` · Einstrahlung ${nf(d.shortwave_radiation_sum[ti],1)} MJ/m²`:''}</p></div>
+  <div class="srows"${SUOPEN?'':' hidden'}>${rows.map(r=>`<div class="srow${r[0]==='up'||r[0]==='down'?' key':''}">${sunIco(r[0])}<span>${r[1]}${r[3]?`<small>${r[3]}</small>`:''}</span><b>${esc(r[2])}</b></div>`).join('')}</div></div><p class="sm wh">${SUOPEN?'Tippen zum Ausblenden':'Tippen für erstes Licht, blaue und goldene Stunde'}</p><div class="secw"><button type="button" class="eh" data-e="s" aria-expanded="${SEOPEN}">Nächste Sonnenfinsternisse<b>${SEOPEN?'▴':'▾'}</b></button><div class="ebody"${SEOPEN?'':' hidden'}><div id="secl" class="erows sec2"><p class="sm">Wird berechnet …</p></div><p class="sm">Nur Finsternisse, die am Ort zu sehen sind. Bedeckung = verdeckter Anteil der Sonnenscheibe. Niemals ohne zertifizierte Finsternisbrille in die Sonne schauen.</p></div></div></div>`;
 }
 /* Astronomie: Sonne & Mond (Formeln nach SunCalc), Mondfinsternisse (NASA, TD-70 s) */
 const AS=(()=>{const rad=Math.PI/180,e=rad*23.4397,J1970=2440588,J2000=2451545;
@@ -753,7 +753,7 @@ function presCard(c,h,hi){
 }
 
 /* Wind 24 Stunden */
-let WOPEN=false,POPEN=false,FOPEN=false,SEOPEN=false,MEOPEN=false,HOPEN=false,VOPEN=false,UOPEN=false;
+let SUOPEN=false,WOPEN=false,POPEN=false,FOPEN=false,SEOPEN=false,MEOPEN=false,HOPEN=false,VOPEN=false,UOPEN=false;
 const BCOL=['#cfe8ff','#b5ddff','#9fd3ff','#7fc4ff','#5fd3b0','#3ccf6e','#ffd23f','#ffb347','#ff8a3d','#ff6b2c','#e8352f','#c2185b','#7d2181'];
 /* Gefühlte Temperatur 24 Stunden mit Chill-Effekt */
 const CHL=[[2,'kein','#d5dde8'],[5,'leicht','#9fd3ff'],[8,'mäßig','#5aa9ff'],[12,'stark','#2f7bff'],[1e9,'sehr stark','#5b3cc4']];
@@ -819,6 +819,7 @@ function renderDetails(){
  $('#det').innerHTML=cards.join('');
  fillSolar();
  $('#det').querySelectorAll('.eh').forEach(b=>b.addEventListener('click',()=>{const m=b.dataset.e==='m';const o=!(m?MEOPEN:SEOPEN);if(m)MEOPEN=o;else SEOPEN=o;b.setAttribute('aria-expanded',o);b.querySelector('b').textContent=o?'▴':'▾';b.parentElement.querySelector('.ebody').hidden=!o}));
+ {const w=$('#sucard');if(w){w.addEventListener('click',e=>{if(e.target.closest('.secw'))return;SUOPEN=!SUOPEN;renderDetails()});w.addEventListener('keydown',e=>{if(e.target.closest('.secw'))return;if(e.key==='Enter'||e.key===' '){e.preventDefault();SUOPEN=!SUOPEN;renderDetails();$('#sucard').focus()}})}}
  {const w=$('#ucard');if(w){w.addEventListener('click',e=>{if(e.target.closest('.wst'))return;UOPEN=!UOPEN;renderDetails()});w.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();UOPEN=!UOPEN;renderDetails();$('#ucard').focus()}})}}
  {const w=$('#vcard');if(w){w.addEventListener('click',e=>{if(e.target.closest('.wst'))return;VOPEN=!VOPEN;renderDetails()});w.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();VOPEN=!VOPEN;renderDetails();$('#vcard').focus()}})}}
  {const w=$('#hcard');if(w){w.addEventListener('click',e=>{if(e.target.closest('.wst'))return;HOPEN=!HOPEN;renderDetails()});w.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();HOPEN=!HOPEN;renderDetails();$('#hcard').focus()}})}}
