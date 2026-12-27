@@ -317,6 +317,7 @@ th{font-size:13px;color:var(--mut);font-weight:700}
 td.n{font-weight:800;white-space:nowrap}
 .yr{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:22px 0 10px}
 .yr h3{margin:0;font-size:20px}
+.yrl{margin-top:10px}.yrw{display:grid;grid-template-columns:6.6em 3.6em minmax(30px,1fr) 3.6em 4.6em;gap:8px;align-items:center;padding:3px 8px;border-radius:8px;font-size:14px;color:var(--ink);font-variant-numeric:tabular-nums}.yrw:nth-child(odd){background:var(--bg)}.yrw .tn{color:var(--cold);text-align:right;font-weight:700}.yrw .tx{color:var(--hot);font-weight:800}.yrw .pp2{color:var(--rain);font-size:13px;text-align:right}.yb{position:relative;height:8px;border-radius:4px;background:var(--line)}.yb i{position:absolute;top:0;bottom:0;border-radius:4px}.yrw.sel{background:rgba(255,107,44,.18)!important;box-shadow:inset 3px 0 0 #ff6b2c;font-weight:800}.yrw.exp{background:rgba(160,120,255,.14)!important;box-shadow:inset 3px 0 0 #a078ff;font-style:italic}.yrw.yh{background:none!important;font-size:12px;color:var(--mut);font-weight:700}.yrw.yh .tn,.yrw.yh .tx{color:var(--mut);font-weight:700}
 .nb{font:inherit;font-size:22px;font-weight:800;min-width:44px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
 #dkf{grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:8px}#dkf .card{background:var(--bg);padding:12px}#dkf .card b{font-size:clamp(24px,4vw,34px)}
 .dctl{display:flex;gap:8px;align-items:center}
@@ -337,7 +338,7 @@ td.n{font-weight:800;white-space:nowrap}
    <div class="card"><h3>Neuschnee pro Winter</h3><p class="sm mut">Summe des Neuschnees von Juli bis Juni in cm (Modellwert).</p><div class="chart" id="c-snow"></div></div>
   </div>
   <div class="yr"><h3>Ein bestimmter Tag</h3><span class="dctl"><button class="nb" id="dprev" type="button" aria-label="Einen Tag zurück">‹</button><input type="date" id="dsel" aria-label="Datum wählen"><button class="nb" id="dnext" type="button" aria-label="Einen Tag vor">›</button></span></div>
-  <div class="card"><div class="kf" id="dkf" style="margin-bottom:6px"></div><p class="sm mut" id="dtx" style="margin:0 0 6px"></p><div class="lg"><span><i style="background:var(--hot)"></i>Höchstwert</span><span><i style="background:var(--cold)"></i>Tiefstwert</span><span><i style="background:rgba(130,150,180,.45)"></i>Normalbereich 1991–2020</span><span><i style="background:var(--rain)"></i>Niederschlag mm</span></div><div class="chart" id="c-day"></div></div>
+  <div class="card"><div class="kf" id="dkf" style="margin-bottom:6px"></div><p class="sm mut" id="dtx" style="margin:0 0 6px"></p><div class="lg"><span><i style="background:var(--hot)"></i>Höchstwert</span><span><i style="background:var(--cold)"></i>Tiefstwert</span><span><i style="background:rgba(130,150,180,.45)"></i>Normalbereich 1991–2020</span><span><i style="background:var(--rain)"></i>Niederschlag mm</span></div><div class="chart" id="c-day"></div><h3 id="dyr-h" style="margin-top:18px"></h3><p class="sm mut" id="dyr-t"></p><div class="lg"><span><i style="background:#ff6b2c"></i>gewähltes Jahr</span><span><i style="background:rgba(120,145,180,.6)"></i>andere Jahre</span><span><i style="background:#a078ff"></i>Erwartung</span><span><i style="background:#9fd3ff"></i>Niederschlag mm</span></div><div class="chart" id="c-dyr"></div><div class="yrl"><div class="yrw yh"><span>Jahr</span><span class="tn">Tiefst</span><span></span><span class="tx">Höchst</span><span class="pp2">Regen</span></div><div id="dyr-l"></div></div></div>
   <div class="yr"><h3>Jahr im Detail</h3><select id="ysel" aria-label="Jahr wählen"></select></div>
   <div class="two">
    <div class="card"><h3>Tagestemperaturen</h3><div class="lg"><span><i style="background:var(--hot)"></i>Höchstwert</span><span><i style="background:var(--cold)"></i>Tiefstwert</span><span><i style="background:rgba(130,150,180,.45)"></i>Normalbereich 1991–2020</span><span><i style="background:rgba(130,150,180,.18)"></i>Rekordbereich</span></div><div class="chart" id="c-ex"></div></div>
@@ -1292,7 +1293,30 @@ function renderDay(v){
   {type:'bar',y:pr,axis:1,color:'#1c8ef2',op:.75,bw:.5,name:'Niederschlag',fmt:v=>nf(v,1)+' mm'},
   {y:mn,color:'#2f7bff',w:2.5,dots:4,name:'Tiefst',fmt:deg},
   {y:mx,color:'#ff6b2c',w:2.5,dots:4,name:'Höchst',fmt:deg}]});
+ /* Vergleich über alle Jahre */
+ {const md=v.slice(5),sy=+v.slice(0,4),rows=[];
+  for(let y=+A.T[0].slice(0,4);y<=+A.T[A.last].slice(0,4);y++){const i=A.pos.get(y+'-'+md);if(i==null||A.mx[i]==null)continue;
+   let wx=0,wn=0,wc=0;for(let k=-3;k<=3;k++){const j=i+k;if(j>=0&&j<A.T.length&&A.mx[j]!=null){wx+=A.mx[j];wn+=A.mn[j];wc++}}
+   rows.push({y,x:A.mx[i],n:A.mn[i],p:A.pr[i],s:A.sn[i],wx:wx/wc,wn:wn/wc})}
+  if(rows.length>5){
+   const reg=k=>{const xs=rows.map(r=>r.y),ys=rows.map(r=>r[k]),xm=mean(xs),ym=mean(ys);let a=0,b=0;xs.forEach((x,i)=>{a+=(x-xm)*(ys[i]-ym);b+=(x-xm)**2});const sl=a/b;return{f:y=>ym+sl*(y-xm),sl}};
+   const rx=reg('wx'),rn=reg('wn'),ny=rows[rows.length-1].y+1;
+   const sd=k=>{const f=k==='x'?rx.f:rn.f;return Math.sqrt(mean(rows.map(r=>(r[k]-f(r.y))**2)))};
+   const ex={y:ny,x:rx.f(ny),n:rn.f(ny),p:mean(rows.map(r=>r.p||0)),sdx:sd('x'),sdn:sd('n'),exp:1};
+   const all=rows.concat([ex]),si=all.findIndex(r=>r.y===sy&&!r.exp),N=all.length;
+   const hot=maxv(rows.map(r=>r.x)),cold=minv(rows.map(r=>r.n)),hotY=rows.find(r=>r.x===hot).y,coldY=rows.find(r=>r.n===cold).y,wet=rows.filter(r=>(r.p||0)>=1).length;
+   const dd=pd(v);
+   $('#dyr-h').textContent=`Der ${dd.getDate()}. ${MONL[dd.getMonth()]} in allen Jahren`;
+   $('#dyr-t').innerHTML=`${rows.length} Jahre seit ${rows[0].y}. Höchster Wert ${tf(hot,1)} (${hotY}), tiefster ${tf(cold,1)} (${coldY}). An ${wet} von ${rows.length} Jahren fiel mindestens 1 mm Niederschlag. Trend des Höchstwerts: ${sg(rx.sl*10,2)}° pro Jahrzehnt.<br><b style="color:var(--ink)">Erwartung für den ${dd.getDate()}.${dd.getMonth()+1}.${ny}:</b> ${tf(ex.n,1)} bis ${tf(ex.x,1)} <span class="mut">(Trendwert; typische Schwankung ±${nf(ex.sdx,0)}°)</span>`;
+   const col=(val,i)=>i===si?'#ff6b2c':all[i].exp?'rgba(160,120,255,.75)':'rgba(120,145,180,.55)';
+   chart($('#c-dyr'),{n:N,h:250,mark:si>=0?si:null,label:'Der gewählte Tag in allen Jahren',tick:i=>all[i].exp?{t:String(all[i].y),p:1}:i===si?{t:String(all[i].y),p:1}:all[i].y%20===0?String(all[i].y):null,tickGap:34,
+    tipTitle:i=>all[i].exp?`Erwartung ${all[i].y}`:`${dd.getDate()}.${dd.getMonth()+1}.${all[i].y}`,axes:[{fmt:x=>nf(x)+'°'},{min:0,atLeast:10,fmt:x=>nf(x)}],
+    series:[{type:'bar',y:all.map(r=>r.exp?null:r.p),axis:1,color:'#9fd3ff',op:.8,bw:.7,name:'Niederschlag',fmt:x=>nf(x,1)+' mm'},{type:'range',y:all.map(r=>r.n),y2:all.map(r=>r.x),color:col,bw:.72,rx:1,name:'Tiefst – Höchst',fmt:x=>nf(x,1)+'°'},{y:all.map(r=>rx.f(r.y)),color:'var(--hot)',w:1.2,dash:'4 4',name:'Trend Höchstwert',fmt:x=>nf(x,1)+'°'}]});
+   const lo=minv(all.map(r=>r.n)),hi2=maxv(all.map(r=>r.x)),R=(hi2-lo)||1;
+   $('#dyr-l').innerHTML=all.slice().reverse().map(r=>{const i=all.indexOf(r);return`<div class="yrw${i===si?' sel':''}${r.exp?' exp':''}"><span>${r.exp?'Erw. '+r.y:r.y}</span><span class="tn">${tf(r.n,1)}</span><div class="yb"><i style="left:${(r.n-lo)/R*100}%;width:${Math.max(2,(r.x-r.n)/R*100)}%;background:${i===si?'#ff6b2c':r.exp?'#a078ff':'linear-gradient(90deg,'+tcol(r.n)+','+tcol(r.x)+')'}"></i></div><span class="tx">${tf(r.x,1)}</span><span class="pp2">${r.exp?'±'+nf(r.sdx,0)+'°':(r.p||0)>=.1?nf(r.p,1)+' mm':'–'}</span></div>`}).join('');
+  }}
 }
+
 function renderYear(y){
  const{T,rec}=A;const yx=new Array(366).fill(null),yn=new Array(366).fill(null),yp=new Array(366).fill(null);
  for(let i=0;i<T.length;i++)if(T[i].startsWith(y+'-')&&A.mx[i]!=null){const s=slot(+T[i].slice(5,7),+T[i].slice(8,10));yx[s]=A.mx[i];yn[s]=A.mn[i];yp[s]=A.pr[i]}
