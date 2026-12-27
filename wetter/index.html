@@ -1162,6 +1162,33 @@ function renderSST(){
  const step=k=>{const q=pd($('#sdate').value);q.setDate(q.getDate()+k);show(ymd(q))};$('#sprev').onclick=()=>step(-1);$('#snext').onclick=()=>step(1);
 }
 
+/* Pegel Donau Historie (Passau) */
+const PHIST=[{v:1290,d:'2013-06-03'},{v:1220,d:'1954-07-10'},{v:1080,d:'2002-08-13'},{v:998,d:'2024-06-04'},{v:939,d:'2002-03-22'},{v:934,d:'1981-07-21'}];
+function pegelHist(c0,cv){
+ const ch=k=>cv.find(q=>q.shortname===k)||null,HHW=ch('HHW'),NNW=ch('NNW'),NW=ch('NW'),MW=ch('MW'),MHW=ch('MHW'),MNW=ch('MNW'),HSW=ch('HSW');
+ const fd=s2=>{if(!s2)return'';const p2=String(s2).split('-');return p2.length===3?`${+p2[2]}.${+p2[1]}.${p2[0]}`:String(s2)};
+ const marks=[];
+ PHIST.forEach((x,k)=>marks.push({v:x.v,t:`${nf(x.v/100,2)} m · ${fd(x.d)}`,c:k===0?'#c2185b':k<3?'#e8352f':'#ff8a3d',w:k<3?2.5:1.8}));
+ if(HSW)marks.push({v:HSW.value,t:`Höchster Schifffahrtswasserstand ${nf(HSW.value/100,2)} m`,c:'#7b61ff',w:1.2,dash:1});
+ if(MHW)marks.push({v:MHW.value,t:`Mittleres Hochwasser ${nf(MHW.value/100,2)} m`,c:'#9aa8bd',w:1.2,dash:1});
+ if(MW)marks.push({v:MW.value,t:`Mittelwasser ${nf(MW.value/100,2)} m`,c:'#9aa8bd',w:1.2,dash:1});
+ if(MNW)marks.push({v:MNW.value,t:`Mittleres Niedrigwasser ${nf(MNW.value/100,2)} m`,c:'#9aa8bd',w:1.2,dash:1});
+ if(NW)marks.push({v:NW.value,t:`${nf(NW.value/100,2)} m · ${(NW.occurrences||[]).map(fd).join(', ')||'–'} (Niedrigwasser)`,c:'#ffb347',w:1.8});
+ if(NNW)marks.push({v:NNW.value,t:`${nf(NNW.value/100,2)} m · ${(NNW.occurrences||[]).map(fd).join(', ')||'–'} (Rekord-Niedrigwasser)`,c:'#d69a00',w:2.5});
+ const lo=300,hi=1350,VW=340,VH=520,top=14,bot=VH-14,Y=v=>top+(hi-v)/(hi-lo)*(bot-top),gx=62,gw=26;
+ marks.sort((a,b)=>b.v-a.v);let last=-99;marks.forEach(m=>{m.y=Y(m.v);m.ly=Math.max(m.y,last+14);last=m.ly});
+ const sh=Math.max(0,marks[marks.length-1].ly-(bot-4));if(sh)marks.forEach(m=>m.ly-=sh*(m.ly>m.y?1:0));
+ let g='';for(let v=lo;v<=hi;v+=50){const y=Y(v);g+=`<line x1="${gx-(v%100?4:8)}" x2="${gx}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--mut)" stroke-width="1"/>`;if(v%100===0)g+=`<text x="${gx-11}" y="${(y+3.5).toFixed(1)}" text-anchor="end" font-size="10" fill="var(--mut)">${v/100} m</text>`}
+ const cy=Y(c0.value);
+ g+=`<rect x="${gx}" y="${top}" width="${gw}" height="${bot-top}" rx="4" fill="var(--bg)" stroke="var(--line)"/><rect x="${gx}" y="${cy.toFixed(1)}" width="${gw}" height="${(bot-cy).toFixed(1)}" rx="4" fill="#1c8ef2" opacity=".75"/><line x1="${gx-4}" x2="${gx+gw+4}" y1="${cy.toFixed(1)}" y2="${cy.toFixed(1)}" stroke="#0b4f9c" stroke-width="2.5"/><text x="${gx+gw/2}" y="${(cy-6).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0b4f9c">jetzt</text>`;
+ marks.forEach(m=>{g+=`<line x1="${gx}" x2="${gx+gw+10}" y1="${m.y.toFixed(1)}" y2="${m.y.toFixed(1)}" stroke="${m.c}" stroke-width="${m.w}"${m.dash?' stroke-dasharray="3 3"':''}/><path d="M${gx+gw+10},${m.y.toFixed(1)} L${gx+gw+20},${m.ly.toFixed(1)} L${gx+gw+24},${m.ly.toFixed(1)}" fill="none" stroke="${m.c}" stroke-width="1"/><text x="${gx+gw+27}" y="${(m.ly+3.5).toFixed(1)}" font-size="10.5" font-weight="${m.dash?500:700}" fill="${m.dash?'var(--mut)':'var(--ink)'}">${esc(m.t)}</text>`});
+ const rows=PHIST.map((x,k)=>`<div class="tr" style="grid-template-columns:2em 6.4em minmax(30px,1fr) 4.4em"><span>${k+1}.</span><span style="color:var(--ink)">${fd(x.d)}</span><div class="tb2"><i style="width:${(x.v-lo)/(hi-lo)*100}%;background:${k===0?'#c2185b':k<3?'#e8352f':'#ff8a3d'}"></i></div><b>${nf(x.v/100,2)} m</b></div>`).join('');
+ return`<div class="card" style="margin-bottom:12px"><h3>Pegel Donau Historie</h3><p class="sm mut" style="margin:0 0 8px">Pegel Passau Donau: die höchsten Hochwasser und die niedrigsten Stände seit Beginn der Aufzeichnungen, mit dem aktuellen Wasserstand zum Vergleich (blau).</p>
+  <svg viewBox="0 0 ${VW} ${VH}" width="100%" style="max-width:520px;display:block" role="img" aria-label="Historische Pegelstände Passau Donau">${g}</svg>
+  <h3 style="margin-top:14px">Die höchsten Hochwasser</h3><div class="trs">${rows}</div>
+  <p class="sm mut">Aktueller Stand, Rekord-Niedrigwasser, Niedrigwasser sowie Mittel- und Schifffahrtswerte kommen live von PEGELONLINE${HHW?` (höchster Wert dort: ${nf(HHW.value/100,2)} m)`:''}. Die Rangliste der Hochwasser stammt aus der Statistik des Hochwassernachrichtendienstes Bayern; den Wert von 1954 hat das Bayerische Landesamt für Umwelt veröffentlicht. Das noch höhere Hochwasser vom August 1501 (geschätzt 13,00–13,20 m) liegt vor dem gewählten Zeitraum.</p></div>`;
+}
+
 /* Pegel Donau (PEGELONLINE, WSV) – nur Passau */
 const PO='https://www.pegelonline.wsv.de/webservices/rest-api/v2/stations/';
 const PST=[{u:'9f12c405-35ac-4d90-9b7b-023be355867e',n:'Passau Donau',km:'2226,7',main:1},{u:'33ceb441-23bc-4ca6-9fcd-ac35d41ef117',n:'Passau Ilzstadt',km:'2225,2'},{u:'c389c9e2-a5d8-4104-a4cf-510ade44f143',n:'Achleiten (nach Inn-Mündung)',km:'2223,1'}];
@@ -1181,7 +1208,7 @@ async function loadPegel(){
    <div class="pf" style="margin-top:10px"><div><span>Änderung 3 Std.</span><b>${d3!=null?sg(d3,0)+' cm':'–'}</b><small>${d3==null?'':d3>2?'steigend':d3<-2?'fallend':'gleichbleibend'}</small></div>${wt&&wt.currentMeasurement?`<div><span>Wassertemperatur</span><b>${tf(wt.currentMeasurement.value,1)}</b><small>Donau</small></div>`:''}${ch('MW')!=null?`<div><span>Mittelwasser (MW)</span><b>${nf(ch('MW'))} cm</b></div>`:''}${ch('MHW')!=null?`<div><span>Mittleres Hochwasser</span><b>${nf(ch('MHW'))} cm</b></div>`:''}</div>
    <div class="chart" id="c-pegel" style="margin-top:10px"></div>
    <div class="trs" style="margin-top:8px">${PST.slice(1).map((s2,k)=>{const c=cur[k+1]&&cur[k+1].currentMeasurement;const s3=c?(PSTATE[c.stateMnwMhw]||PSTATE.unknown):PSTATE.unknown;return`<div class="tr" style="grid-template-columns:minmax(0,1fr) 5em 5.5em"><span style="color:var(--ink)">${esc(s2.n)}<small style="display:block">Donau-km ${s2.km}</small></span><b>${c?nf(c.value)+' cm':'–'}</b><small>${c?chip(s3[0],s3[1]):''}</small></div>`}).join('')}</div>
-   <p class="sm mut">Messwerte: Wasserstraßen- und Schifffahrtsverwaltung des Bundes (PEGELONLINE), alle 15 Minuten. Der Inn wird dort nicht erfasst; aktuelle Inn-Pegel gibt es beim <a href="https://www.hnd.bayern.de/pegel" style="color:inherit">Hochwassernachrichtendienst Bayern</a>. Der Pegel Achleiten liegt unterhalb der Inn-Mündung und zeigt Donau und Inn gemeinsam.</p></div>`;
+   <p class="sm mut">Messwerte: Wasserstraßen- und Schifffahrtsverwaltung des Bundes (PEGELONLINE), alle 15 Minuten. Der Inn wird dort nicht erfasst; aktuelle Inn-Pegel gibt es beim <a href="https://www.hnd.bayern.de/pegel" style="color:inherit">Hochwassernachrichtendienst Bayern</a>. Der Pegel Achleiten liegt unterhalb der Inn-Mündung und zeigt Donau und Inn gemeinsam.</p></div>`+pegelHist(c0,cv);
   if(V.length>2)chart($('#c-pegel'),{n:V.length,h:190,now:V.length-1,label:'Pegel Passau Donau, letzte 3 Tage',vlines:T.map((t,i)=>t.getHours()===0?i:null).filter(v=>v!=null),tick:i=>{const t=T[i];return t.getHours()===0?{t:`${WD[t.getDay()]} ${t.getDate()}.`,p:1}:t.getHours()===12?'12':null},tickGap:30,tipTitle:i=>{const t=T[i];return`${WD[t.getDay()]} ${t.getDate()}.${t.getMonth()+1}. ${pad(t.getHours())}:00`},
    axes:[{fmt:v=>nf(v)}],hlines:[ch('MW')!=null?{v:ch('MW'),label:'MW',color:'rgba(130,150,180,.8)'}:null].filter(Boolean),series:[{type:'area',y:V,color:'#0b4f9c',op:.12,noTip:1},{y:V,color:'#0b4f9c',w:2.5,name:'Wasserstand',fmt:v=>nf(v)+' cm'}]});
  }catch(e){if(g!==GEN)return;console.error(e);box.innerHTML=`<div class="card" style="margin-bottom:12px"><p class="mut">Die Pegelstände konnten nicht geladen werden (${esc(e.message)}). Aktuelle Werte gibt es bei <a href="https://www.pegelonline.wsv.de/" style="color:inherit">PEGELONLINE</a>.</p></div>`}
