@@ -12,8 +12,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:#fff;--card:#f1f4f8;--ink:#0d1520;--mut:#5b6778;--line:#dde3ec;--grid:#e7ecf2;--shade:rgba(20,40,80,.06);--hot:#ff6b2c;--cold:#2f7bff;--rain:#1c8ef2;--sun:#f5a300;--acc:#ff6b2c}
-@media (prefers-color-scheme:dark){:root{--bg:#0a0f16;--card:#131a24;--ink:#e8edf4;--mut:#94a1b4;--line:#243042;--grid:#1c2532;--shade:rgba(120,150,220,.07)}}
+:root{color-scheme:light;--bg:#fff;--card:#f1f4f8;--ink:#0d1520;--mut:#5b6778;--line:#dde3ec;--grid:#e7ecf2;--shade:rgba(20,40,80,.06);--hot:#ff6b2c;--cold:#2f7bff;--rain:#1c8ef2;--sun:#f5a300;--acc:#ff6b2c}
+html.dk{--bg:#0a0f16;--card:#131a24;--ink:#e8edf4;--mut:#94a1b4;--line:#243042;--grid:#1c2532;--shade:rgba(120,150,220,.07)}
+html.dk{color-scheme:dark}
+html[data-theme=nacht]{--bg:#0b1430;--card:#16213f;--line:#26345c;--grid:#1d2a4d;--ink:#eaf0ff;--mut:#9fb0d6}
+html[data-theme=schiefer]{--bg:#121212;--card:#1f1f1f;--line:#333;--grid:#2a2a2a;--ink:#f2f2f2;--mut:#a8a8a8}
+html[data-theme=sand]{--bg:#fbf7f0;--card:#f1e8d9;--line:#e2d5bf;--grid:#ebe1cf;--ink:#2b2216;--mut:#7a6a52}
+html[data-theme=ozean]{--bg:#f6faff;--card:#e4eefb;--line:#cddcf0;--grid:#dce7f5;--ink:#0c1a2e;--mut:#506583}
+html[data-theme=kontrast]{--bg:#fff;--card:#fff;--line:#000;--grid:#bbb;--ink:#000;--mut:#222}
+html[data-theme=kontrast] .card{border:2px solid #000}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:64px;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
@@ -27,7 +34,7 @@ section{padding:34px 0 10px}
 .two{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr))}
 .mut{color:var(--mut)}.sm{font-size:13px}
 .err{background:#ffe9e0;color:#7a2100;border-radius:12px;padding:10px 14px;margin:10px 0}
-@media (prefers-color-scheme:dark){.err{background:#3a1a10;color:#ffc2a8}}
+html.dk .err{background:#3a1a10;color:#ffc2a8}
 .chart{position:relative;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .chart svg{display:block}
 .tk{font-size:11px;fill:var(--mut)}.tb{font-weight:700;fill:var(--ink)}
@@ -45,6 +52,7 @@ select,input[type=date]{font:inherit;font-size:16px;padding:8px 12px;min-height:
 .scroll{overflow-x:auto}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script>try{const t=localStorage.getItem('pk-theme')||'auto',d=t==='dark'||t==='nacht'||t==='schiefer'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dk',d);if(!['auto','light','dark'].includes(t))document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
 
@@ -55,7 +63,7 @@ select,input[type=date]{font:inherit;font-size:16px;padding:8px 12px;min-height:
 .loc small{display:block;font-weight:600;color:var(--mut);font-size:13px}
 #gear{flex:none;width:44px;height:44px;margin:-6px -6px 0 0;border:0;border-radius:12px;background:var(--bg);color:var(--ink);display:grid;place-items:center;cursor:pointer}
 .sheet{position:fixed;inset:0;z-index:50;background:rgba(5,10,20,.45);display:flex;align-items:flex-start;justify-content:flex-end;padding:calc(env(safe-area-inset-top) + 60px) 12px 12px}
-.sheet[hidden]{display:none}
+.sheet[hidden]{display:none}.sheet>div{max-height:calc(100vh - 140px);overflow-y:auto}.setb{display:flex!important;justify-content:space-between;align-items:center;width:100%;font:inherit;font-weight:700;border:0;background:var(--card)!important;color:var(--ink);padding:12px;min-height:52px;border-radius:12px;cursor:pointer;margin-top:6px;text-align:left}.setb small{display:block;font-weight:600;color:var(--mut);font-size:13px}.setb b{color:var(--mut)}.setp{padding:8px 2px 4px}.setp[hidden]{display:none}.thg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.thg button{display:flex!important;flex-direction:column;align-items:flex-start!important;gap:6px;padding:8px!important;min-height:0!important;border:2px solid var(--line)!important;border-radius:12px!important;background:var(--bg)!important}.thg button[aria-pressed=true]{border-color:var(--hot)!important}.thg button::after{content:none!important}.thg i{display:flex;width:100%;height:30px;border-radius:8px;overflow:hidden;border:1px solid rgba(0,0,0,.12)}.thg i span{flex:1}.thg small{font-size:12.5px;font-weight:700;color:var(--ink)}
 .sheet>div{background:var(--bg);color:var(--ink);border-radius:18px;padding:10px;width:min(320px,100%);box-shadow:0 12px 40px rgba(0,0,0,.3)}
 .sheet h3{margin:6px 8px 8px;font-size:15px;color:var(--mut)}
 .sheet button{display:flex;justify-content:space-between;align-items:center;width:100%;font:inherit;font-weight:700;text-align:left;border:0;background:none;color:var(--ink);padding:12px;min-height:52px;border-radius:12px;cursor:pointer}
@@ -124,12 +132,7 @@ body{padding-bottom:calc(env(safe-area-inset-bottom) + 96px)}
 .morem[hidden]{display:none}.morem button[hidden]{display:none}
 .morem button{display:flex;align-items:center;gap:12px;width:100%;padding:11px 12px;border-radius:16px;font-size:15px;font-weight:700;text-align:left;min-height:46px}
 .morem button[aria-current=true]{color:var(--hot);background:rgba(255,255,255,.7)}
-@media (prefers-color-scheme:dark){
- .tabbar{background:linear-gradient(180deg,rgba(60,70,90,.55),rgba(25,30,42,.55));border-color:rgba(255,255,255,.14);box-shadow:0 12px 34px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.18)}
- .tabbar::before{background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,0))}
- .tabbar button[aria-selected=true]{background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.08));box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
- .morem{background:linear-gradient(180deg,rgba(55,65,85,.75),rgba(25,30,42,.7));border-color:rgba(255,255,255,.14)}.morem button[aria-current=true]{background:rgba(255,255,255,.12)}
- .gl2,#gear{background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.06));border-color:rgba(255,255,255,.15)}}
+html.dk .tabbar{background:linear-gradient(180deg,rgba(60,70,90,.55),rgba(25,30,42,.55));border-color:rgba(255,255,255,.14);box-shadow:0 12px 34px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.18)}html.dk .tabbar::before{background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,0))}html.dk .tabbar button[aria-selected=true]{background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.08));box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}html.dk .morem{background:linear-gradient(180deg,rgba(55,65,85,.75),rgba(25,30,42,.7));border-color:rgba(255,255,255,.14)}html.dk .morem button[aria-current=true]{background:rgba(255,255,255,.12)}html.dk .gl2,html.dk #gear{background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.06));border-color:rgba(255,255,255,.15)}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.tabbar,.morem{background:var(--card)}}
 </style>
 <header class="hero tabp" id="hero">
@@ -145,7 +148,7 @@ body{padding-bottom:calc(env(safe-area-inset-bottom) + 96px)}
   <div class="strip" id="strip"></div>
  </div></div>
 </header>
-<div class="sheet" id="sheet" hidden><div role="dialog" aria-label="Ort wählen"><h3>Ort wählen</h3><div id="locs"></div><h3>Webcams: Windy-Schlüssel</h3><form class="keyrow" id="keyf"><input id="keyi" type="password" autocomplete="off" placeholder="API-Schlüssel einfügen" aria-label="Windy-Webcam-Schlüssel"><button type="submit">Speichern</button></form></div></div>
+<div class="sheet" id="sheet" hidden><div role="dialog" aria-label="Ort wählen"><h3>Ort wählen</h3><div id="locs"></div><h3 style="margin-top:14px">Einstellungen</h3><button type="button" class="setb" data-s="theme" aria-expanded="false"><span>Erscheinungsbild<small id="th-cur"></small></span><b>▾</b></button><div class="setp" id="set-theme" hidden><div class="thg" id="thg"></div></div><button type="button" class="setb" data-s="key" aria-expanded="false"><span>Webcam-Windy Key<small id="key-cur"></small></span><b>▾</b></button><div class="setp" id="set-key" hidden><form class="keyrow" id="keyf"><input id="keyi" type="password" autocomplete="off" placeholder="API-Schlüssel einfügen" aria-label="Windy-Webcam-Schlüssel"><button type="submit">Speichern</button></form><p class="sm mut" style="margin:0 8px 6px">Wird nur in diesem Browser gespeichert.</p></div></div></div>
 <div class="wrap" id="errs"></div>
 
 <style>
@@ -1452,6 +1455,18 @@ document.querySelector('.tabbar').addEventListener('click',e=>{const b=e.target.
 morem.addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(b)showTab(b.dataset.t)});
 document.addEventListener('click',e=>{if(!morem.hidden&&!e.target.closest('#morem')&&!e.target.closest('.tabbar'))morem.hidden=true});
 
+
+/* Erscheinungsbild */
+const THEMES=[['auto','Automatisch',['#ffffff','#131a24','#ff6b2c']],['light','Hell',['#ffffff','#f1f4f8','#ff6b2c']],['dark','Dunkel',['#0a0f16','#131a24','#ff6b2c']],['nacht','Nacht',['#0b1430','#16213f','#ff6b2c']],['schiefer','Schiefer',['#121212','#1f1f1f','#ff6b2c']],['sand','Sand',['#fbf7f0','#f1e8d9','#ff6b2c']],['ozean','Ozean',['#f6faff','#e4eefb','#1c8ef2']],['kontrast','Hoher Kontrast',['#ffffff','#000000','#ff6b2c']]];
+const DARKT=['dark','nacht','schiefer'],mq=matchMedia('(prefers-color-scheme: dark)');let THEME='auto';try{THEME=localStorage.getItem('pk-theme')||'auto'}catch(e){}
+function applyTheme(){const d=DARKT.includes(THEME)||(THEME==='auto'&&mq.matches),r=document.documentElement;r.classList.toggle('dk',d);if(['auto','light','dark'].includes(THEME))delete r.dataset.theme;else r.dataset.theme=THEME;
+ const t=THEMES.find(x=>x[0]===THEME)||THEMES[0];$('#th-cur').textContent=t[1];$('#thg').innerHTML=THEMES.map(x=>`<button type="button" data-th="${x[0]}" aria-pressed="${x[0]===THEME}"><i>${x[2].map(c=>`<span style="background:${c}"></span>`).join('')}</i><small>${x[1]}</small></button>`).join('');
+ for(const el of document.querySelectorAll('.chart'))if(el._draw)el._draw()}
+mq.addEventListener?.('change',()=>{if(THEME==='auto')applyTheme()});
+function keyInfo(){let k='';try{k=localStorage.getItem('pk-wkey')||''}catch(e){}$('#key-cur').textContent=k?'gespeichert':'nicht gesetzt'}
+sheet.addEventListener('click',e=>{const sb=e.target.closest('.setb');if(sb){const p2=$('#set-'+sb.dataset.s),o=p2.hidden;p2.hidden=!o;sb.setAttribute('aria-expanded',o);sb.querySelector('b').textContent=o?'▴':'▾';return}const tb=e.target.closest('button[data-th]');if(tb){THEME=tb.dataset.th;try{localStorage.setItem('pk-theme',THEME)}catch(x){}applyTheme()}});
+applyTheme();keyInfo();
+
 /* Wischgesten: links/rechts wischen wechselt den Tab */
 {const ORDER=['jetzt','radar','vorhersage','stunden','rueckblick','schnee','luft','webcams','wasser'];let sx=0,sy=0,st=0,ok=false;
  const skip='.chart,.strip,.cams,.scroll,.seg,.tabbar,.morem,.sheet,iframe,input,select,textarea,.radar,.mph,.days summary';
@@ -1462,7 +1477,7 @@ document.addEventListener('click',e=>{if(!morem.hidden&&!e.target.closest('#more
 
 {let t=(location.hash.match(/^#tab-(\w+)/)||[])[1];if(!t)try{t=sessionStorage.getItem('pk-tab')}catch(e){}showTab(t||'jetzt',true)}
 
-$('#keyf').addEventListener('submit',e=>{e.preventDefault();try{localStorage.setItem('pk-wkey',$('#keyi').value.trim())}catch(x){}closeSheet();loadCams();loadSki();loadWater();loadSST();loadPegel()});
+$('#keyf').addEventListener('submit',e=>{e.preventDefault();try{localStorage.setItem('pk-wkey',$('#keyi').value.trim())}catch(x){}keyInfo();closeSheet();loadCams();loadSki();loadWater();loadSST();loadPegel()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sheet.hidden)closeSheet()});
 showLoc();
 $('#rf').addEventListener('click',refresh);
