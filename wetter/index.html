@@ -1436,7 +1436,7 @@ function setLoc(id){const n=LOCS.find(x=>x.id===id);closeSheet();if(!n||n===L)re
  showLoc();window.scrollTo(0,0);$('#sn-st').innerHTML='<h3>Gemessene Schneehöhe</h3><p class="mut sm">Messdaten werden geladen …</p>';$('#c-sn').innerHTML='';$('#sn-sum').textContent='';$('#sn-cl').hidden=true;$('#sn-en').hidden=true;loadForecast().then(()=>loadArchive());loadModels();loadEns();loadAir();loadWarn();loadSnow();loadClaef();loadCams();loadSki();loadWater();loadSST();loadPegel()}
 const sheet=$('#sheet');let lastFocus=null;
 function closeSheet(){sheet.hidden=true;if(lastFocus)lastFocus.focus()}
-$('#gear').addEventListener('click',()=>{lastFocus=$('#gear');sheet.hidden=false;const c=sheet.querySelector('[aria-current=true]');(c||sheet.querySelector('button')).focus()});
+$('#gear').addEventListener('click',()=>{lastFocus=$('#gear');sheet.querySelectorAll('.setb').forEach(b=>{if(b.dataset.s==='cities')return;const p2=$('#set-'+b.dataset.s);if(p2)p2.hidden=true;b.setAttribute('aria-expanded','false');const i=b.querySelector('b');if(i)i.textContent='▾'});sheet.hidden=false;sheet.firstElementChild.scrollTop=0;const c=sheet.querySelector('[aria-current=true]');(c||sheet.querySelector('button')).focus()});
 sheet.addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(b)setLoc(b.dataset.id);else if(e.target===sheet)closeSheet()});
 try{$('#keyi').value=localStorage.getItem('pk-wkey')||''}catch(e){}
 /* Tabs */
