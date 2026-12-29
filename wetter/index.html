@@ -214,7 +214,7 @@ html.dk .tabbar{background:linear-gradient(180deg,rgba(60,70,90,.55),rgba(25,30,
 </div></section>
 
 <style>
-.days{display:grid;gap:2px}
+.days{display:grid;gap:2px}.days .dtx{margin:0;padding:6px 16px 10px;font-size:15px;font-weight:500;line-height:1.45;color:var(--ink);background:transparent}
 .days details{background:var(--card);border-radius:14px}
 .days details:first-child{border-top-left-radius:18px;border-top-right-radius:18px}
 .days summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:3.6em 38px 3.6em 2.4em minmax(40px,1fr) 2.4em 3.4em;gap:8px;align-items:center;padding:8px 12px;min-height:56px}
@@ -916,6 +916,33 @@ function renderHourly(){
 }
 
 /* Tagesliste */
+
+/* Tageszusammenfassung als Text */
+function daySum(i){const d=F.daily,h=F.hourly,dt=pd(d.time[i]),mn=d.temperature_2m_min[i],mx=d.temperature_2m_max[i],ps=d.precipitation_sum[i]||0,pp=d.precipitation_probability_max?.[i],out=[];
+ const h0=h.time.indexOf(d.time[i]+'T00:00'),H=k=>h0<0||!h[k]?[]:h[k].slice(h0,h0+24);
+ const cc=H('cloud_cover').slice(8,18).filter(v=>v!=null),cm=cc.length?cc.reduce((a,b)=>a+b,0)/cc.length:null;
+ const dl=d.sunrise&&d.sunset?(pd(d.sunset[i])-pd(d.sunrise[i]))/36e5:9,sun=d.sunshine_duration?d.sunshine_duration[i]/3600:null,sr=sun!=null?sun/dl:null;
+ const codes=H('weather_code'),fog=codes.slice(5,11).some(c=>c===45||c===48);
+ let sky=sr!=null?(sr>.75?'Sonnig':sr>.5?'Überwiegend sonnig':sr>.25?'Wechselnd bewölkt mit sonnigen Abschnitten':sr>.05?'Meist stark bewölkt, nur kurz Sonne':'Trüb und bedeckt'):cm!=null?(cm<25?'Sonnig':cm<50?'Überwiegend sonnig':cm<80?'Wechselnd bewölkt':'Stark bewölkt bis bedeckt'):wx(d.weather_code[i])[0];
+ if(fog)sky+=sr>.25?', am Morgen Nebel':', anfangs Nebel';
+ out.push(sky+(sun!=null&&sun>=.5?` (rund ${nf(sun,sun<10?1:0)} Std. Sonne)`:'')+'.');
+ const pr=H('precipitation'),SEG=[['in der Nacht',0,6],['am Vormittag',6,12],['am Nachmittag',12,18],['am Abend',18,24]];
+ if(ps<.2&&(pp==null||pp<25))out.push('Trocken.');
+ else if(ps<.2)out.push(`Meist trocken, geringes Schauerrisiko (${nf(pp)} %).`);
+ else{const segs=pr.length?SEG.filter(g=>pr.slice(g[1],g[2]).reduce((a,b)=>a+(b||0),0)>=.2).map(g=>g[0]):[];
+  const sn=d.snowfall_sum?.[i]||0,th=codes.some(c=>c>=95)||d.weather_code[i]>=95,sh=codes.some(c=>c>=80&&c<=86)||(d.weather_code[i]>=80&&d.weather_code[i]<=86);
+  const snw=sn>=.5&&sn>=.55*ps,mix=sn>=.5&&!snw;let typ=th?(snw?'Gewitter mit Schneeschauern':'Gewitter mit Schauern'):snw?(sh?'Schneeschauer':'Schneefall'):mix?(sh?'Regen- und Schneeschauer':'Regen und Schnee'):sh?'Regenschauer':'Regen';if(pp!=null&&pp<30)typ='Örtlich '+typ;
+  const when=segs.length===4?'den ganzen Tag über':segs.length?segs.length>1?segs.slice(0,-1).join(', ')+' und '+segs[segs.length-1].replace(/^(am|in der) /,''):segs[0]:'zeitweise';
+  out.push(`${typ} ${when}, insgesamt etwa ${nf(ps,ps<10?1:0)} mm${sn>=.5?` (${nf(sn,1)} cm Neuschnee)`:''}${pp!=null?`, Wahrscheinlichkeit ${nf(pp)} %`:''}.`)}
+ let t=`Temperaturen von ${tf(mn)} bis ${tf(mx)}`;
+ if(mx<0)t+=', Dauerfrost';else if(mn<0)t+=mn<=-10?', strenger Nachtfrost':', Frost in der Nacht';
+ if(mx>=30)t+=', heiß';else if(mx>=25)t+=', sommerlich warm';
+ if(A){const a=mx-A.nmx[slot(dt.getMonth()+1,dt.getDate())];if(Math.abs(a)>=2)t+=`, ${Math.abs(a)>=6?'deutlich ':''}${a>0?'wärmer':'kälter'} als üblich (${sg(a,0)}°)`;else t+=', etwa normal für die Jahreszeit'}
+ out.push(t+'.');
+ const g=d.wind_gusts_10m_max?.[i],w=d.wind_speed_10m_max?.[i],dir=DIRL[dirn(d.wind_direction_10m_dominant?.[i])]||'';
+ if(g>=75)out.push(`Sturm mit Böen bis ${nf(g)} km/h aus ${dir}.`);else if(g>=55)out.push(`Stürmische Böen bis ${nf(g)} km/h aus ${dir}.`);else if(g>=40||w>=25)out.push(`Windig aus ${dir}, Böen bis ${nf(g)} km/h.`);else out.push('Schwacher bis mäßiger Wind.');
+ const k=i-F.ti;if(k>=10)out.push('Langfristiger Trend, noch unsicher.');else if(k>=6)out.push('Details können sich noch ändern.');
+ return out.join(' ')}
 function renderDays(){
  const d=F.daily,ti=F.ti,N=d.time.length;
  const lo=minv(d.temperature_2m_min.slice(ti)),hi=maxv(d.temperature_2m_max.slice(ti)),R=(hi-lo)||1;
@@ -925,7 +952,7 @@ function renderDays(){
   let an='';if(A){const nn=A.nmx[slot(dt.getMonth()+1,dt.getDate())],a=mx-nn;an=`<span class="an" style="background:${acol(a,6)};color:${Math.abs(a)>3.5?'#fff':'#0d1520'}" title="Abweichung vom Mittel 1991–2020">${sg(a,0)}°</span>`}
   const lbl=i===ti?'Heute':i===ti+1?'Morgen':WD[dt.getDay()];
   out+=`<details><summary><div class="dn"><b>${lbl}</b><span>${dt.getDate()}.${dt.getMonth()+1}.</span></div>${icon(d.weather_code[i],1)}<div class="pp">${p!=null?nf(p)+' %':''}<small>${ps>=.1?nf(ps,1)+' mm':''}</small></div><div class="tmin">${tf(mn)}</div><div class="rb"><span style="left:${(mn-lo)/R*100}%;width:${Math.max(3,(mx-mn)/R*100)}%;background:linear-gradient(90deg,${tcol(mn)},${tcol(mx)})"></span></div><div class="tmax">${tf(mx)}</div>${an||'<span></span>'}</summary>
-  <div class="dx"><div><span>Wetter</span>${wx(d.weather_code[i])[0]}</div><div><span>Gefühlt</span>${d.apparent_temperature_min?tf(d.apparent_temperature_min[i])+' bis '+tf(d.apparent_temperature_max[i]):'–'}</div><div><span>Niederschlag</span>${nf(ps,1)} mm${d.precipitation_hours?' in '+nf(d.precipitation_hours[i])+' Std.':''}${d.snowfall_sum?.[i]>0?' · Schnee '+nf(d.snowfall_sum[i],1)+' cm':''}</div><div><span>Wind</span>bis ${nf(d.wind_speed_10m_max[i])} km/h aus ${dirn(d.wind_direction_10m_dominant[i])}, Böen ${nf(d.wind_gusts_10m_max[i])}</div><div><span>Sonne</span>${d.sunshine_duration?nf(d.sunshine_duration[i]/3600,1)+' h · ':''}${hm(d.sunrise[i])}–${hm(d.sunset[i])}</div><div><span>UV-Index</span>${d.uv_index_max?nf(d.uv_index_max[i],1)+' '+uvc(d.uv_index_max[i]):'–'}</div>${A?`<div><span>Mittel 1991–2020</span>${tf(A.nmn[slot(dt.getMonth()+1,dt.getDate())],1)} bis ${tf(A.nmx[slot(dt.getMonth()+1,dt.getDate())],1)}</div><div><span>Rekord an diesem Tag</span>${tf(A.rec[slot(dt.getMonth()+1,dt.getDate())].hx,1)} (${A.rec[slot(dt.getMonth()+1,dt.getDate())].hy}) / ${tf(A.rec[slot(dt.getMonth()+1,dt.getDate())].ln,1)} (${A.rec[slot(dt.getMonth()+1,dt.getDate())].ly})</div>`:''}</div></details>`}
+  <p class="dtx">${esc(daySum(i))}</p><div class="dx"><div><span>Wetter</span>${wx(d.weather_code[i])[0]}</div><div><span>Gefühlt</span>${d.apparent_temperature_min?tf(d.apparent_temperature_min[i])+' bis '+tf(d.apparent_temperature_max[i]):'–'}</div><div><span>Niederschlag</span>${nf(ps,1)} mm${d.precipitation_hours?' in '+nf(d.precipitation_hours[i])+' Std.':''}${d.snowfall_sum?.[i]>0?' · Schnee '+nf(d.snowfall_sum[i],1)+' cm':''}</div><div><span>Wind</span>bis ${nf(d.wind_speed_10m_max[i])} km/h aus ${dirn(d.wind_direction_10m_dominant[i])}, Böen ${nf(d.wind_gusts_10m_max[i])}</div><div><span>Sonne</span>${d.sunshine_duration?nf(d.sunshine_duration[i]/3600,1)+' h · ':''}${hm(d.sunrise[i])}–${hm(d.sunset[i])}</div><div><span>UV-Index</span>${d.uv_index_max?nf(d.uv_index_max[i],1)+' '+uvc(d.uv_index_max[i]):'–'}</div>${A?`<div><span>Mittel 1991–2020</span>${tf(A.nmn[slot(dt.getMonth()+1,dt.getDate())],1)} bis ${tf(A.nmx[slot(dt.getMonth()+1,dt.getDate())],1)}</div><div><span>Rekord an diesem Tag</span>${tf(A.rec[slot(dt.getMonth()+1,dt.getDate())].hx,1)} (${A.rec[slot(dt.getMonth()+1,dt.getDate())].hy}) / ${tf(A.rec[slot(dt.getMonth()+1,dt.getDate())].ln,1)} (${A.rec[slot(dt.getMonth()+1,dt.getDate())].ly})</div>`:''}</div></details>`}
  $('#days').innerHTML=out;
 }
 
