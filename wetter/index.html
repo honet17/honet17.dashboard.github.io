@@ -104,7 +104,7 @@ nav button{flex:none;font:inherit;font-size:13px;font-weight:700;border:0;backgr
 .gl2,#gear{flex:none;width:42px;height:42px;margin:0;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(255,255,255,.55);background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,.35));color:var(--ink);box-shadow:0 4px 14px rgba(20,40,80,.12),inset 0 1px 0 rgba(255,255,255,.9);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);cursor:pointer}
 .tabp.off{display:none!important}
 section.tabp{padding-top:calc(env(safe-area-inset-top) + 24px)}
-.htw{max-height:430px;overflow:auto;border-radius:12px;background:var(--bg);-webkit-overflow-scrolling:touch}
+.htw{overflow:visible}.trd{grid-column:1/-1;font-size:12px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;padding:10px 8px 4px}.trd:first-child{padding-top:2px}
 .ht{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
 .ht th{position:sticky;top:0;z-index:1;background:var(--bg);font-size:11px;color:var(--mut);font-weight:700;text-align:right;padding:8px 6px;border-bottom:1px solid var(--line)}
 .ht th:first-child,.ht td:first-child{text-align:left}.ht td{padding:5px 6px;text-align:right;border-bottom:1px solid var(--grid);white-space:nowrap}
@@ -889,11 +889,12 @@ function renderHourly(){
   tick:i=>{const t=pd(T[i]),H=t.getHours();if(H===0)return{t:`${WD[t.getDay()]} ${t.getDate()}.`,p:1};if(RANGE===12)return pad(H);if(RANGE===48&&H%3===0)return pad(H);if(RANGE===168&&H===12)return'12';return null},
   tipTitle:i=>{const t=pd(T[i]);return`${WD[t.getDay()]} ${t.getDate()}.${t.getMonth()+1}. ${pad(t.getHours())}:00 · ${wx(h.weather_code[hi+i])[0]}`},tickGap:RANGE===12?22:RANGE===48?30:40};
  const deg=v=>nf(v)+'°';
- {const T=h.time,rows=[];let lastD='';
-  for(let i=hi;i<e;i++){const t=pd(T[i]),dk=T[i].slice(0,10);if(dk!==lastD){lastD=dk;rows.push(`<tr class="dr"><td colspan="7">${WDL[t.getDay()]}, ${t.getDate()}. ${MONL[t.getMonth()]}</td></tr>`)}
-   const tv=h.temperature_2m[i],pr=h.precipitation?.[i],pp=h.precipitation_probability?.[i],dy=h.is_day?.[i]??1,tc=tcol(tv);
-   rows.push(`<tr class="${dy?'':'nt'}"><td>${i===hi?'Jetzt':pad(t.getHours())+':00'}</td><td class="ic2">${icon(h.weather_code[i],dy)}</td><td><span class="tc" style="background:${tc}">${nf(tv,1)}°</span></td><td>${nf(h.apparent_temperature?.[i],1)}°</td><td class="hid">${nf(h.dew_point_2m?.[i],1)}°</td><td class="rn">${pr>=.05?nf(pr,1):'–'}</td><td class="rn">${pp!=null?nf(pp)+' %':'–'}</td></tr>`)}
-  $('#t-hr').innerHTML=`<table class="ht"><thead><tr><th>Zeit</th><th></th><th>Temp.</th><th>Gefühlt</th><th class="hid">Taupunkt</th><th>mm</th><th>Risiko</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;$('#t-hr').scrollTop=0}
+ {const T=h.time,rows=[],TV=h.temperature_2m.slice(hi,e),lo=minv(TV),up=maxv(TV),R=(up-lo)||1;let lastD='';
+  for(let i=hi;i<e;i++){const t=pd(T[i]),dk=T[i].slice(0,10);if(dk!==lastD){lastD=dk;rows.push(`<div class="trd">${WDL[t.getDay()]}, ${t.getDate()}. ${MONL[t.getMonth()]}</div>`)}
+   const tv=h.temperature_2m[i],ap=h.apparent_temperature?.[i],pr=h.precipitation?.[i],pp=h.precipitation_probability?.[i],dy=h.is_day?.[i]??1;
+   const pc=pp==null?'#d5dde8':pp<20?'#e3ecf7':pp<50?'#9fd3ff':pp<80?'#4aa3ff':'#1f6fe0';
+   rows.push(`<div class="tr2${tv===up?' mk':''}"><span>${i===hi?'Jetzt':pad(t.getHours())+':00'}</span><span class="ri">${icon(h.weather_code[i],dy)}</span>${bar((tv-lo)/R*100,tcol(tv))}<b><span class="tc2" style="background:${tcol(tv)}">${nf(tv,1)}°</span></b><span class="rc">${chip(pp!=null?nf(pp)+' %':'–',pc,pp>=50?'#fff':'#0d1520')}<small>Gefühlt ${nf(ap,0)}°${pr>=.05?' · '+nf(pr,1)+'&nbsp;mm':''}</small></span></div>`)}
+  $('#t-hr').innerHTML=`<p class="sm mut" style="margin:4px 0 6px">Temperatur pro Stunde, Balken zeigt die Lage zwischen Tiefst- (${nf(lo,1)}°) und Höchstwert (${nf(up,1)}°). Rechts Regenrisiko, gefühlte Temperatur und Niederschlag.</p><div class="trs">${rows.join('')}</div>`}
  chart($('#c-t'),{...base,label:'Temperatur und Niederschlag',axes:[{fmt:deg},{min:0,atLeast:2,fmt:v=>nf(v,v<10&&v%1?1:0)}],series:[
   {type:'bar',y:S('precipitation'),axis:1,color:'#1c8ef2',op:.75,name:'Niederschlag',fmt:v=>nf(v,1)+' mm',bw:.8},
   {y:S('dew_point_2m'),color:'#2bb3a3',w:1.5,name:'Taupunkt',fmt:v=>nf(v,1)+'°'},
