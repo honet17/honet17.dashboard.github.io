@@ -197,13 +197,13 @@ html.dk .tabbar{background:linear-gradient(180deg,rgba(60,70,90,.55),rgba(25,30,
 <section id="radar" class="tabp"><div class="wrap">
  <h2>Regenradar</h2>
  <p class="lead">Niederschlagsradar mit Blitzen der letzten Stunden für <span class="lnm">Prambachkirchen</span>. Die Wiedergabetaste unten startet den Radarfilm; zoomen und verschieben geht mit zwei Fingern.</p>
-<div class="card" id="nc-card" hidden><h3>Niederschlag in den nächsten 3 Stunden</h3>
+<div class="card" id="nc-card" hidden><h3>Regenradar: letzte 8 und nächste 3 Stunden</h3>
  <p class="sm" id="nc-sum" style="margin:0 0 8px">Wird geladen …</p>
  <div class="ncw"><canvas id="nc-cv"></canvas><span class="nct" id="nc-t"></span></div>
- <div class="ncc"><button type="button" id="nc-play" aria-label="Abspielen">▶</button><input type="range" id="nc-r" min="0" max="12" value="0" step="1" aria-label="Zeitpunkt"></div>
+ <div class="ncc"><button type="button" id="nc-play" aria-label="Abspielen">▶</button><input type="range" id="nc-r" min="0" max="20" value="0" step="1" aria-label="Zeitpunkt"></div>
  <div class="ncl" id="nc-leg"></div>
  <div class="chart" id="c-nc" style="margin-top:10px"></div>
- <p class="sm mut" style="margin:6px 0 0">Nowcast von GeoSphere Austria (INCA, 1 km, 15 Minuten), <span id="nc-ref"></span>. Lizenz CC BY 4.0. Karte © OpenStreetMap-Mitwirkende.</p>
+ <p class="sm mut" style="margin:6px 0 0">Rückblick: INCA-Analyse (Radar und Stationen, stündlich), Prognose: Nowcast in 15-Minuten-Schritten, beide von GeoSphere Austria mit 1 km Auflösung. <span id="nc-ref"></span>. Lizenz CC BY 4.0. Karte © OpenStreetMap-Mitwirkende.</p>
 </div>
  <div class="radar"><iframe id="radar-f" title="Regenradar" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="fullscreen"></iframe></div>
  <p class="sm mut">Radar: <a id="radar-l" href="https://www.windy.com/" style="color:inherit">Windy.com</a> (Wetterradar-Verbund und Blitzortung.org)</p>
@@ -1567,29 +1567,40 @@ function ncDraw(){const cv=$('#nc-cv');if(!cv||!NC)return;const W=cv.parentEleme
  const b=NC.bb,z=9,x0=mx_(b.w,z),x1=mx_(b.e,z),yc=(my_(b.n,z)+my_(b.s,z))/2,sc=W/(x1-x0),y0=yc-H/2/sc;
  c.fillStyle='#e5ebf1';c.fillRect(0,0,W,H);
  for(let tx=Math.floor(x0/256);tx<=Math.floor(x1/256);tx++)for(let ty=Math.floor(y0/256);ty<=Math.floor((y0+H/sc)/256);ty++){const im=ncTile(z,tx,ty);if(im.complete&&im.naturalWidth){c.globalAlpha=.8;c.drawImage(im,(tx*256-x0)*sc,(ty*256-y0)*sc,256*sc+.5,256*sc+.5);c.globalAlpha=1}}
- const k=NCI,cell=Math.max(1.5,1000/(40075016*Math.cos(L.lat*Math.PI/180)/(256*2**z))*sc)+.6;c.globalAlpha=.78;
- for(const p of NC.pts){const v=p.v[k]*4;if(!(v>=.1))continue;c.fillStyle=ncCol(v);c.fillRect((mx_(p.lon,z)-x0)*sc-cell/2,(my_(p.lat,z)-y0)*sc-cell/2,cell,cell)}
+ const fr=NC.frames[NCI],k=fr.k,cell=Math.max(1.5,1000/(40075016*Math.cos(L.lat*Math.PI/180)/(256*2**z))*sc)+.6;c.globalAlpha=.78;
+ for(const p of fr.pts){const v=p.v[k]*fr.m;if(!(v>=.1))continue;c.fillStyle=ncCol(v);c.fillRect((mx_(p.lon,z)-x0)*sc-cell/2,(my_(p.lat,z)-y0)*sc-cell/2,cell,cell)}
  c.globalAlpha=1;const px=(mx_(L.lon,z)-x0)*sc,py=(my_(L.lat,z)-y0)*sc;c.beginPath();c.arc(px,py,7,0,7);c.fillStyle='#ff6b2c';c.fill();c.lineWidth=2.5;c.strokeStyle='#fff';c.stroke();
  c.font='700 13px system-ui,sans-serif';c.lineWidth=3.5;c.strokeStyle='rgba(255,255,255,.9)';c.strokeText(L.name,px+11,py+4);c.fillStyle='#0d1520';c.fillText(L.name,px+11,py+4);
- const t=NC.ts[k];$('#nc-t').textContent=(k===0?'Jetzt · ':'+'+(k*15)+' min · ')+pad(t.getHours())+':'+pad(t.getMinutes());$('#nc-r').value=k}
+ const t=fr.t,dm=Math.round((NCI-NC.now0)*15),hp=t.getHours()+':'+pad(t.getMinutes());$('#nc-t').textContent=fr.past?`Rückblick · Stunde bis ${pad(t.getHours())}:${pad(t.getMinutes())}`:(NCI===NC.now0?'Jetzt · ':'+'+dm+' min · ')+pad(t.getHours())+':'+pad(t.getMinutes());$('#nc-t').style.background=fr.past?'rgba(90,100,120,.8)':'';$('#nc-r').value=NCI}
+async function ncGrid(url){const r=await fetch(url);if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();const ts=(j.timestamps||[]).map(x=>new Date(/[Z+]/.test(x.slice(10))?x:x+'Z')),pts=[];let best=null,bd=1e9;
+ for(const f of j.features||[]){const co=f.geometry&&f.geometry.coordinates,pp=f.properties&&f.properties.parameters,d=pp&&(pp.rr||pp.tp||pp.RR);if(!co||!d)continue;const p={lon:co[0],lat:co[1],v:d.data.map(x=>x==null?0:+x)};pts.push(p);const dd=(p.lon-L.lon)**2*.45+(p.lat-L.lat)**2;if(dd<bd){bd=dd;best=p}}
+ if(!pts.length||!ts.length)throw new Error('keine Daten');return{ts,pts,loc:best?best.v:[]}}
 async function loadNowcast(force){const card=$('#nc-card');if(!card)return;if(!L.nc){card.hidden=true;NC=null;return}card.hidden=false;
  if(!force&&NC&&NC.id===L.id&&Date.now()-NCT<6e5)return;const g=GEN;NCT=Date.now();
- const bb={s:L.lat-.33,n:L.lat+.33,w:L.lon-.5,e:L.lon+.5};
- try{const r=await fetch('https://dataset.api.hub.geosphere.at/v1/grid/forecast/nowcast-v1-15min-1km?'+new URLSearchParams({parameters:'rr',bbox:[bb.s,bb.w,bb.n,bb.e].map(v=>v.toFixed(3)).join(','),output_format:'geojson'}));
-  if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();if(g!==GEN)return;
-  const ts=(j.timestamps||[]).map(x=>new Date(x)),pts=[];let best=null,bd=1e9;
-  for(const f of j.features||[]){const co=f.geometry&&f.geometry.coordinates,d=f.properties&&f.properties.parameters&&f.properties.parameters.rr;if(!co||!d)continue;const p={lon:co[0],lat:co[1],v:d.data.map(x=>x==null?0:+x)};pts.push(p);const dd=(p.lon-L.lon)**2*.45+(p.lat-L.lat)**2;if(dd<bd){bd=dd;best=p}}
-  if(!pts.length||!ts.length)throw new Error('keine Daten');
-  NC={id:L.id,bb,ts,pts,loc:best?best.v:[]};NCI=0;$('#nc-r').max=ts.length-1;
-  $('#nc-ref').textContent='Stand '+pad(ts[0].getHours())+':'+pad(ts[0].getMinutes())+' Uhr';
-  const lv=NC.loc.map(v=>v*4),first=lv.findIndex(v=>v>=.1),tot=NC.loc.reduce((a,b)=>a+b,0),mxv=Math.max(...lv);
-  const ft=i=>pad(ts[i].getHours())+':'+pad(ts[i].getMinutes());
-  $('#nc-sum').innerHTML=first<0?`<b>Kein Niederschlag</b> in ${esc(L.name)} bis ${ft(ts.length-1)} Uhr.`:first===0?`<b>Es regnet bzw. schneit gerade</b> in ${esc(L.name)}${lv.slice(1).every(v=>v<.1)?', bald vorbei':lv.slice(first).findIndex(v=>v<.1)>0?`, voraussichtlich bis etwa ${ft(first+lv.slice(first).findIndex(v=>v<.1))} Uhr`:', anhaltend'}. Bis ${ft(ts.length-1)} Uhr insgesamt etwa ${nf(tot,1)} mm.`:`<b>Niederschlag ab etwa ${ft(first)} Uhr</b> in ${esc(L.name)}, stärkste Intensität ${nf(mxv,1)} mm/h, bis ${ft(ts.length-1)} Uhr insgesamt etwa ${nf(tot,1)} mm.`;
-  $('#nc-leg').innerHTML=NCS.map(x=>`<span><i style="background:${x[1]}"></i>${x[2]}</span>`).join('');
-  chart($('#c-nc'),{n:ts.length,h:110,pl:30,label:'Niederschlag am Ort',axes:[{min:0,atLeast:1,ticks:2,fmt:v=>nf(v,v<2?1:0)}],tick:i=>ts[i].getMinutes()===0?pad(ts[i].getHours())+':00':null,tickGap:24,tipTitle:i=>ft(i)+' Uhr',series:[{type:'bar',y:lv,color:'#2f86f0',bw:.8,name:'Intensität',fmt:v=>nf(v,1)+' mm/h'}]});
-  ncDraw()}catch(e){if(g!==GEN)return;NC=null;$('#nc-sum').textContent='Nowcast derzeit nicht abrufbar ('+e.message+').';$('#c-nc').innerHTML='';const cv=$('#nc-cv');cv.getContext('2d').clearRect(0,0,cv.width,cv.height)}}
+ const bb={s:L.lat-.33,n:L.lat+.33,w:L.lon-.5,e:L.lon+.5},bbs=[bb.s,bb.w,bb.n,bb.e].map(v=>v.toFixed(3)).join(','),H='https://dataset.api.hub.geosphere.at/v1/grid/';
+ const iso=d=>d.toISOString().slice(0,16);
+ const pastP=(async()=>{const m=await (await fetch(H+'historical/inca-v2-1h-1km/metadata')).json();const end=new Date(/[Z+]/.test(m.end_time.slice(10))?m.end_time:m.end_time+'Z'),st=new Date(Math.max(end-7*36e5,Date.now()-8*36e5));
+  return ncGrid(H+'historical/inca-v2-1h-1km?'+new URLSearchParams({parameters:'tp',start:iso(st),end:iso(end),bbox:bbs,output_format:'geojson'}))})();
+ const futP=ncGrid(H+'forecast/nowcast-v1-15min-1km?'+new URLSearchParams({parameters:'rr',bbox:bbs,output_format:'geojson'}));
+ const [pr,fr]=await Promise.allSettled([pastP,futP]);if(g!==GEN)return;
+ if(fr.status!=='fulfilled'&&pr.status!=='fulfilled'){NC=null;$('#nc-sum').textContent='Radardaten derzeit nicht abrufbar ('+(fr.reason&&fr.reason.message)+').';$('#c-nc').innerHTML='';const cv=$('#nc-cv');cv.getContext('2d').clearRect(0,0,cv.width,cv.height);return}
+ const P=pr.status==='fulfilled'?pr.value:null,F2=fr.status==='fulfilled'?fr.value:null,fr2=[];
+ if(P)P.ts.forEach((t,k)=>{if(!F2||t<F2.ts[0])fr2.push({t,past:1,pts:P.pts,k,m:1,lv:P.loc[k]||0})});
+ if(F2)F2.ts.forEach((t,k)=>fr2.push({t,past:0,pts:F2.pts,k,m:4,lv:(F2.loc[k]||0)*4}));
+ const now0=F2?fr2.findIndex(f=>!f.past):fr2.length-1;
+ NC={id:L.id,bb,frames:fr2,now0};NCI=now0;$('#nc-r').max=fr2.length-1;
+ const ft=d=>pad(d.getHours())+':'+pad(d.getMinutes());
+ $('#nc-ref').textContent=(F2?'Nowcast Stand '+ft(F2.ts[0])+' Uhr':'Nowcast nicht abrufbar')+(P?', Analyse bis '+ft(P.ts[P.ts.length-1])+' Uhr':', Rückblick nicht abrufbar');
+ let txt='';
+ if(P){const ps=P.loc.reduce((a,b)=>a+b,0),h=Math.round((P.ts[P.ts.length-1]-P.ts[0])/36e5)+1;txt+=ps<.1?`Letzte ${h} Stunden trocken. `:`Letzte ${h} Stunden: etwa <b>${nf(ps,1)} mm</b>. `}
+ if(F2){const lv=F2.loc.map(v=>v*4),first=lv.findIndex(v=>v>=.1),tot=F2.loc.reduce((a,b)=>a+b,0),mxv=Math.max(...lv),te=F2.ts[F2.ts.length-1];
+  txt+=first<0?`<b>Kein Niederschlag</b> bis ${ft(te)} Uhr.`:first===0?`<b>Es regnet bzw. schneit gerade</b>${lv.slice(1).every(v=>v<.1)?', bald vorbei':lv.slice(first).findIndex(v=>v<.1)>0?`, voraussichtlich bis etwa ${ft(F2.ts[first+lv.slice(first).findIndex(v=>v<.1)])} Uhr`:', anhaltend'}. Bis ${ft(te)} Uhr insgesamt etwa ${nf(tot,1)} mm.`:`<b>Niederschlag ab etwa ${ft(F2.ts[first])} Uhr</b>, stärkste Intensität ${nf(mxv,1)} mm/h, bis ${ft(te)} Uhr insgesamt etwa ${nf(tot,1)} mm.`}
+ $('#nc-sum').innerHTML=esc(L.name)+': '+txt;
+ $('#nc-leg').innerHTML=NCS.map(x=>`<span><i style="background:${x[1]}"></i>${x[2]}</span>`).join('');
+ chart($('#c-nc'),{n:fr2.length,h:110,pl:30,label:'Niederschlag am Ort',axes:[{min:0,atLeast:1,ticks:2,fmt:v=>nf(v,v<2?1:0)}],now:now0>0?now0:null,tick:i=>{const t=fr2[i].t;return t.getMinutes()===0&&(fr2[i].past?t.getHours()%2===0:true)?pad(t.getHours()):null},tickGap:18,tipTitle:i=>(fr2[i].past?'Stunde bis ':'')+ft(fr2[i].t)+' Uhr',series:[{type:'bar',y:fr2.map(f=>f.past?f.lv:null),color:'#8aa4c8',bw:.8,name:'gemessen',fmt:v=>nf(v,1)+' mm'},{type:'bar',y:fr2.map(f=>f.past?null:f.lv),color:'#2f86f0',bw:.8,name:'Prognose',fmt:v=>nf(v,1)+' mm/h'}]});
+ ncDraw()}
 $('#nc-r').addEventListener('input',e=>{NCI=+e.target.value;ncDraw()});
-$('#nc-play').addEventListener('click',()=>{const b=$('#nc-play');if(NCP){clearInterval(NCP);NCP=null;b.textContent='▶';return}if(!NC)return;b.textContent='❚❚';if(NCI>=NC.ts.length-1)NCI=0;NCP=setInterval(()=>{NCI++;if(NCI>=NC.ts.length){clearInterval(NCP);NCP=null;b.textContent='▶';NCI=NC.ts.length-1}ncDraw()},700)});
+$('#nc-play').addEventListener('click',()=>{const b=$('#nc-play');if(NCP){clearInterval(NCP);NCP=null;b.textContent='▶';return}if(!NC)return;b.textContent='❚❚';const n=NC.frames.length;if(NCI>=n-1)NCI=0;NCP=setInterval(()=>{NCI++;if(NCI>=n){clearInterval(NCP);NCP=null;b.textContent='▶';NCI=n-1}ncDraw()},650)});
 new ResizeObserver(()=>ncDraw()).observe($('#nc-card'));
 
 /* Erscheinungsbild */
